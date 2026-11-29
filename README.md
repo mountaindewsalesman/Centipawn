@@ -249,6 +249,17 @@ The app asks the browser to keep it persistent, but clearing site data, a differ
 
 ## Notes on the numbers
 
+- **Labels** follow chess.com's published rules. Best/Excellent/Good/Inaccuracy/Mistake/Blunder: winning chances
+  (expected points) lost — under 2 · 2–5 · 5–10 · 10–20 · 20 or more. **Brilliant**: a real piece sacrifice (left en
+  prise or given up in an exchange, by static exchange evaluation; not a desperado, not a promotion, not a "sacrifice"
+  that is won straight back if accepted — the fork trick, Bxf7+ … Nxe4), the best or practically the best move, not
+  worse than about −0.5 after it, and the next-best move wasn't already completely winning (≈ +6). **Great**: the
+  best move when the next best loses at least 10% winning chances (it turns losing into equal, equal into winning, or
+  is the only move that keeps the advantage), not clearly losing after it, the next best not completely winning
+  anyway, and not a recapture, a free piece, a queen promotion, the mating move itself or a near-forced reply. The
+  rules live in `js/special.js`; `node tests/classify.mjs` checks them against a set of famous sacrifices, rule
+  cases and lichess puzzles (only-move positions), and `node tests/calibrate.mjs` compares accuracies with chess.com's
+  on real games from its public API (which has no per-move labels).
 - **Accuracy** uses the published lichess formula (win-probability loss per move, volatility-weighted).
   chess.com's CAPS formula is private, so expect differences of a few points either way.
 - **Estimated Elo** uses [Chesskit](https://github.com/GuillaumeSD/Chesskit)'s open-source formula: your average
@@ -283,4 +294,7 @@ vendor/fflate.js            zip reader for importing old data
 - [Maia-3](https://github.com/CSSLab/maia3) by the CSSLab, University of Toronto ([paper](https://arxiv.org/abs/2605.19091)) —
   AGPL-3.0. Weights: Maia3-5M. Inference code hand-vendored from [maia3-ts](https://github.com/dmallory42/maia3-ts)
   (AGPL-3.0-or-later) into `vendor/maia3/maia3.js` (licence in `vendor/maia3/LICENSE-AGPL-3.0.txt`).
+- Move-label rules cross-checked against the open-source Game Review reimplementations
+  [WintrChess](https://github.com/WintrCat/wintrchess) (GPL-3.0) and [Freechess](https://github.com/WintrCat/freechess)
+  (CC BY-NC-SA 4.0) — as references only, no code taken. Test positions include [lichess puzzles](https://database.lichess.org/#puzzles) (CC0).
 - Accuracy formula: [lichess](https://lichess.org/page/accuracy). Estimated-Elo formula: [Chesskit](https://github.com/GuillaumeSD/Chesskit) (AGPL-3.0).

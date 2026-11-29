@@ -2,11 +2,12 @@
 import { Chess } from '../vendor/chess.js';
 import { fromEngine, winFor, winW, cpW, moveAccuracy, gameAccuracy, estimateElo, chesskitAcpl } from './evals.js';
 import { isBook, identifyOpening, loadOpenings, openingAt } from './openings.js';
-import { moveMotifs, parseFen, pieceMaterial } from './tactics.js';
+import { moveMotifs, parseFen, pieceMaterial, VAL } from './tactics.js';
 import { explainMove } from './coach.js';
 import { practical } from './practical.js';
+import { brilliantCheck, greatCheck } from './special.js';
 
-export const REVIEW_VERSION = 20;
+export const REVIEW_VERSION = 21;
 const BAD_OR_OK = new Set(['excellent', 'good', 'inaccuracy', 'mistake']);
 const SEVERITY = { excellent: 0, good: 1, inaccuracy: 2, mistake: 3, miss: 3, blunder: 4 };
 
@@ -148,16 +149,18 @@ export function buildReview(game, positions, depth, { offset = 0, noSpoiler = fa
     // players at this rating would play anyway — and a clearly best move few of them find is "great" too.
     const pRef = style === 'human' && H ? H.pRefPlayed : null;
     const pOwn = style === 'relative' && H ? H.pPlayed : null;
-    if ((cls === 'best' || (cls === 'excellent' && loss < 1)) && motifs && motifs.sacrifice && playedWin >= 50 && winBefore < 90 && !(pOwn != null && pOwn >= 0.5)) {
-      cls = 'brilliant';
-    } else if (cls === 'best' && P.lines.length > 1) {
-      const secondWin = winFor(P.lines[1].eval, color);
+    const bc = brilliantCheck({ fen: m.before, uci: m.uci, color, P, Q, cls, loss, playedWin, winBefore, motifs, pOwn });
+    if (bc.ok) cls = 'brilliant';
+    else {
       const prev = game.moves[i - 1];
-      const recapture = prev && prev.captured && prev.to === m.to;
-      const freeMaterial = motifs && motifs.captureNet >= 2;
-      const onlyMove = bestWin - secondWin >= 15 && secondWin < 80;
-      const hardFind = pOwn != null && pOwn < 0.05 && bestWin - secondWin >= 10 && bestWin > 20 && secondWin < 90;
-      if ((onlyMove || hardFind) && !recapture && !freeMaterial && legalCount > 2 && !(pRef != null && pRef >= 0.8) && !(pOwn != null && pOwn >= 0.4)) cls = 'great';
+      const gc = greatCheck({
+        color, P, Q, cls, bestWin, playedWin, legalCount, pRef, pOwn,
+        // taking back on the same square, or winning back what the opponent just took on another one
+        recapture: !!(prev && prev.captured && (prev.to === m.to || (m.captured && VAL[m.captured] >= VAL[prev.captured]))),
+        freeMaterial: !!(motifs && motifs.captureNet >= 2),
+        queenPromo: m.uci.length > 4 && m.uci[4] === 'q',
+      });
+      if (gc.ok) cls = 'great';
     }
 
     // clock / time spent

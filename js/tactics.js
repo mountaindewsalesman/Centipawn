@@ -233,6 +233,23 @@ export function applyUci(b0, uci) {
   return b;
 }
 
+/** is the (non-pawn) piece on s en prise with nowhere safe to go? (every move loses material by SEE) */
+export function trapped(b, s) {
+  const p = b[s];
+  if (!p || p.t === 'p' || p.t === 'k') return false;
+  const e = opp(p.c);
+  if (!attackers(b, s, e).length || see(b, s, e) <= 0) return false;
+  for (const d of attacksFrom(b, s)) {
+    if (b[d] && b[d].c === p.c) continue;
+    const n = b.slice();
+    const gain = n[d] ? VAL[n[d].t] : 0;
+    n[d] = p; n[s] = null;
+    if (inCheck(n, p.c)) continue;
+    if (see(n, d, e) <= gain) return false;
+  }
+  return true;
+}
+
 const pieceLabel = (b, s) => `${NAME[b[s].t]} on ${sqName(s)}`;
 
 /**
@@ -331,9 +348,12 @@ export function moveMotifs(fen, uci) {
   // (either freshly hung, or a big threat deliberately ignored without making an equal counter-threat)
   const capVal = captured ? VAL[captured.t] : 0;
   const counter = Math.max(0, ...res.newThreats.map((h) => h.loss), res.check ? 100 : 0);
+  // a capture by a trapped piece that was lost anyway where it stood (desperado) gives nothing up
+  const lostAnyway = captured && trapped(before, from) ? (hb.find((x) => x.sq === from) || {}).loss || 0 : 0;
   if (!res.promotion) {
     for (const h of ha) {
       const net = h.loss - capVal;
+      if (h.sq === to && lostAnyway >= net) continue;
       const freshlyHung = h.sq === to || !hbSet.has(h.sq);
       const ignoredBig = !freshlyHung && h.loss >= 5 && !captured && counter < h.loss && !inCheck(before, c);
       if ((freshlyHung || ignoredBig) && net >= 2) { res.sacrifice = { sq: h.sq, piece: after[h.sq], value: h.loss, net }; break; }
