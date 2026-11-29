@@ -336,6 +336,7 @@ body.no-coords .coord { display: none; }
 .engine-line:hover { background: var(--panel-2); }
 .engine-line .ev { min-width: 52px; text-align: center; font-weight: 800; font-size: 12px; border-radius: 3px; padding: 1px 4px; flex: none; }
 .engine-line .pv { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stretch-note { border-bottom: 1px solid var(--line); padding: 6px 12px; font-size: 12px; line-height: 1.4; color: var(--muted); }
 
 .move-list { font-size: 14px; padding: 4px 0 8px; }
 /* one half-move per row */
