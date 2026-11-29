@@ -1,0 +1,30 @@
+# Chess Analyzer — work tracker
+
+Living to-do list for the current round of changes. Updated as agents report in.
+Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gifted-faraday-vag5h0`)
+
+| # | Task | Agent (model) | Status | Notes |
+|---|------|---------------|--------|-------|
+| 1 | Analysis: pin the best-moves bar so it doesn't scroll; show best moves in the Explorer tab; move the Maia "stretch at your level" note out of the spotlight (into Explorer) | A (haiku) | ◐ | |
+| 2 | Clean up the Scout and Insights tabs (cut hard) | B (sonnet) | ◐ | |
+| 3 | Practice: only generate puzzles a human can solve (short, forcing, one clear answer) | C (sonnet) | ◐ | |
+| 4 | Move classification parity with chess.com (brilliant / great / best, etc.) | D (opus) | ◐ | The public chess.com API only gives accuracies, not per-move labels. We calibrate against chess.com's published rules plus accuracy figures. |
+| 5 | New **Puzzles & Board Vision** tab (lichess open puzzle DB + blindfold/"reconstruct the board" drills) | E (sonnet) | ◐ | |
+| 6 | Packaging: static GitHub Pages site (no Python), data in browser storage, import/export save file (migrates the old `~/.chess-analyzer` data); fix chess.com import for fresh installs | F (sonnet) | ◐ | |
+| 7 | Answer: where does the save data live? | me | ☑ | See below |
+| 8 | Merge agent branches, test, push | me | ☐ | |
+
+## Where your data lives (answer to #7)
+
+- **It's not in the repo, and you didn't push it.** The committed `data/openings.json` and `data/explorer.json` are
+  static opening tables that ship with the app. They hold none of your games.
+- The old launcher (`server.py`) mirrors your library to **`~/.chess-analyzer/`** in your home folder:
+  `games/*.json` for games and `kv/*.json` for settings, repertoire and practice progress. It also keeps a copy in the
+  browser's IndexedDB for `http://localhost:8765`.
+- So the data stays on each machine. Different copies of the folder on the same computer share it, but a friend's
+  machine starts empty. After #6, the app keeps data in browser storage and offers **Export / Import save file**. Import
+  accepts the old `~/.chess-analyzer` data, so you can move it across.
+- Small fix: a macOS `.DS_Store` file got committed. It's harmless, but it's being removed and gitignored.
+
+## Agent progress log
+(newest last)
