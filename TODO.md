@@ -5,14 +5,14 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 
 | # | Task | Agent (model) | Status | Notes |
 |---|------|---------------|--------|-------|
-| 1 | Analysis: pin the best-moves bar so it doesn't scroll; show best moves in the Explorer tab; move the Maia "stretch at your level" note out of the spotlight (into Explorer) | A (haiku) | ◐ | |
-| 2 | Clean up the Scout and Insights tabs (cut hard) | B (sonnet) | ◐ | |
-| 3 | Practice: only generate puzzles a human can solve (short, forcing, one clear answer) | C (sonnet) | ◐ | |
+| 1 | Analysis: pin the best-moves bar so it doesn't scroll; show best moves in the Explorer tab; move the Maia "stretch at your level" note out of the spotlight (into Explorer) | A (haiku) | ☑ | Pinned the strip above the move list. Best lines and the Maia note now show in Explorer. Old saved comments have the note stripped. |
+| 2 | Clean up the Scout and Insights tabs (cut hard) | B (sonnet) | ☑ | Insights: top-5 weaknesses with example positions, one accuracy trend, costly openings. Scout: openings by colour, tendencies, how to play them. About 250 lines cut. |
+| 3 | Practice: only generate puzzles a human can solve (short, forcing, one clear answer) | C (sonnet) | ☑ | New `js/puzzlefilter.js`: ≤3 player moves, a ≥15% win-chance gap to the 2nd-best move, forced replies, no already-decided positions. Results cached. To do: Spot-the-threat and Only-move puzzles don't use the new filter yet. |
 | 4 | Move classification parity with chess.com (brilliant / great / best, etc.) | D (opus) | ◐ | The public chess.com API only gives accuracies, not per-move labels. We calibrate against chess.com's published rules plus accuracy figures. |
 | 5 | New **Puzzles & Board Vision** tab (lichess open puzzle DB + blindfold/"reconstruct the board" drills) | E (sonnet) | ◐ | |
 | 6 | Packaging: static GitHub Pages site (no Python), data in browser storage, import/export save file (migrates the old `~/.chess-analyzer` data); fix chess.com import for fresh installs | F (sonnet) | ◐ | |
 | 7 | Answer: where does the save data live? | me | ☑ | See below |
-| 8 | Merge agent branches, test, push | me | ☐ | |
+| 8 | Merge agent branches, test, push | me | ◐ | A, B, C merged; browser test running |
 
 ## Where your data lives (answer to #7)
 
@@ -28,3 +28,6 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 
 ## Agent progress log
 (newest last)
+- A done: best-moves strip pinned, Explorer shows best lines + Maia note (merged)
+- B done: Scout/Insights decluttered (merged)
+- C done: practice puzzle filter (merged)
