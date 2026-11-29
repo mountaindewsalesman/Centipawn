@@ -7,10 +7,10 @@
   --text: #e9edf4;
   --text-2: #b8c0cf;
   --muted: #8a94a8;
-  --accent: #4f9cff;
-  --accent-rgb: 79, 156, 255;
-  --accent-strong: #2f80ea;
-  --accent-soft: rgba(79, 156, 255, .16);
+  --accent: #4b8df0;
+  --accent-rgb: 75, 141, 240;
+  --accent-strong: #2459b8;
+  --accent-soft: rgba(75, 141, 240, .16);
   --danger: #f0605a;
   --btn: #303849;
   --btn-h: #3a4356;
@@ -84,8 +84,7 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, Menlo, Cons
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
 .brand:hover { text-decoration: none; }
-.brand .logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #7db6ff, #2f80ea); display: grid; place-items: center; }
-.brand .logo svg { width: 24px; height: 24px; }
+.brand .logo { width: 32px; height: 32px; border-radius: 50%; display: block; }
 .tabs { display: flex; gap: 2px; align-items: stretch; }
 .tabs a {
   display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--muted); font-weight: 650;

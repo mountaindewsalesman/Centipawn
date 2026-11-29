@@ -110,7 +110,7 @@ export function annotatedPgn(game, { comments = true, variations = true } = {}) 
   const h = { ...game.headers };
   if (rev) {
     if (rev.summary.opening) { h.ECO = h.ECO || rev.summary.opening.eco; h.Opening = rev.summary.opening.name; }
-    h.Annotator = `Chess Analyzer — ${rev.engine}, depth ${rev.depth}`;
+    h.Annotator = `Centipawn — ${rev.engine}, depth ${rev.depth}`;
     if (rev.summary.w.accuracy != null) h.WhiteAccuracy = rev.summary.w.accuracy.toFixed(1);
     if (rev.summary.b.accuracy != null) h.BlackAccuracy = rev.summary.b.accuracy.toFixed(1);
   }

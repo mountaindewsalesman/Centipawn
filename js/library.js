@@ -490,7 +490,7 @@ export function initLibrary() {
     const games = [...S.games.values()];
     if (!games.length) { toast('Library is empty'); return; }
     const d = new Date().toISOString().slice(0, 10);
-    await saveFile(`chess-analyzer-backup-${d}.json`, JSON.stringify({ format: 'chess-analyzer', version: 1, exportedAt: Date.now(), games }), 'application/json');
+    await saveFile(`centipawn-backup-${d}.json`, JSON.stringify({ format: 'chess-analyzer', version: 1, exportedAt: Date.now(), games }), 'application/json');
   });
 
   const setF = (k, v) => { S.settings.lib[k] = v; saveSettings(); renderLibrary(); };
