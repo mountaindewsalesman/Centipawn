@@ -138,8 +138,31 @@ export function resultFor(game, color) {
  * fetch a public API straight from the browser (api.chess.com and lichess.org both allow cross-origin requests).
  * Retries a couple of times on rate limits / hiccups; throws errors that say what actually went wrong.
  */
+/**
+ * Optional relay (Settings → "chess.com relay"): the user's own Google Apps Script web app (tools/chess-relay.gs).
+ * Used only when the browser can't reach the API directly, e.g. a school/work web filter breaks the request.
+ */
+let relayUrl = '';
+let directBroken = false; // once a direct request fails this session, go straight to the relay
+export function setRelay(url) { relayUrl = (url || '').trim(); }
+
+async function viaRelay(url, opts) {
+  const accept = opts.headers && (opts.headers.Accept || opts.headers.accept);
+  const q = `${relayUrl}${relayUrl.includes('?') ? '&' : '?'}url=${encodeURIComponent(url)}${accept ? '&accept=' + encodeURIComponent(accept) : ''}`;
+  let r;
+  try { r = await fetch(q, { redirect: 'follow' }); } catch {
+    throw Object.assign(new Error('The chess.com relay could not be reached either. Check the relay URL in Settings, or that the filter allows script.google.com.'), { network: true });
+  }
+  let j;
+  try { j = await r.json(); } catch {
+    throw new Error('The relay sent back something unexpected. Re-check its deployment: "Execute as: Me", "Who has access: Anyone", and copy the /exec URL.');
+  }
+  return new Response(j.body, { status: j.status >= 200 && j.status <= 599 ? j.status : 502, headers: { 'Content-Type': j.contentType || 'text/plain' } });
+}
+
 export async function apiFetch(url, opts = {}) {
   const host = new URL(url).hostname;
+  if (relayUrl && directBroken) return viaRelay(url, opts);
   if (location.protocol === 'file:') {
     throw new Error('This page was opened from a file, which browsers block from reaching ' + host + '. Open the hosted site (https://mountaindewsalesman.github.io/centipawn/) or run `python3 -m http.server` in this folder instead.');
   }
@@ -159,9 +182,10 @@ export async function apiFetch(url, opts = {}) {
     }
   }
   const timedOut = lastErr && lastErr.name === 'AbortError';
-  throw new Error(timedOut
+  if (relayUrl && !timedOut) { directBroken = true; return viaRelay(url, opts); }
+  throw Object.assign(new Error(timedOut
     ? `${host} took too long to answer. Try again in a moment.`
-    : `Could not reach ${host}. Check your internet connection; a VPN, firewall, or ad/privacy blocker extension may be blocking the request.`);
+    : `Could not reach ${host}. Check your internet connection; a VPN, firewall, school/work web filter, or ad/privacy blocker extension may be blocking the request.`), { network: true, host });
 }
 
 // ---------------------------------------------------------------- chess.com

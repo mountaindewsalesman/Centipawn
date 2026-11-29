@@ -465,9 +465,27 @@ async function runFetch(kind) {
   } catch (e) {
     msg.textContent = '';
     toast(e.message || String(e), 'err');
+    if (isCC && e.network) showCcFallback(msg, user);
   } finally {
     btn.disabled = false;
   }
+}
+
+/**
+ * The browser couldn't reach api.chess.com: usually a school/work web filter (e.g. Securly) that reroutes the request
+ * so the browser blocks the reply. chess.com's own site still lets you download your games as PGN, which imports fine.
+ */
+function showCcFallback(msg, user) {
+  const name = user.trim().replace(/^.*chess\.com\/(?:member|players?)\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+  if (name) { S.settings.ccUser = name; saveSettings(); } // so imported PGNs know which side is you
+  const url = `https://www.chess.com/games/archive${name ? '/' + encodeURIComponent(name) : ''}`;
+  msg.innerHTML = `<div class="cc-fallback"><b>Your browser couldn't reach chess.com's game API.</b> This is usually a
+    school or work web filter, or a blocker extension, on this device or network. On another network it should work.
+    <br>Meanwhile, import your games by hand:
+    <ol><li>Open your <a href="${esc(url)}" target="_blank" rel="noopener">chess.com game archive ↗</a>.</li>
+    <li>Tick the games you want (the box at the top selects the whole page) and click <b>Download</b> to get a .pgn file.</li>
+    <li>Click <b>Open file…</b> under <i>Paste PGN or FEN</i> and pick that file, or drag it onto this page.</li></ol>
+    To make <b>Fetch games</b> work here, set up the free <b>chess.com relay</b> (⚙ Settings → <i>chess.com relay</i>).</div>`;
 }
 
 // ---------------------------------------------------------------- init

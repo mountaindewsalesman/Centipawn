@@ -141,25 +141,54 @@ function onUserMove(from, to, promo) {
   if (!P || P.state !== 'play' || P.busy) return false;
   const uci = from + to + (promo || '');
   const expect = P.moves[P.idx];
-  let ok = uci === expect || (expect.length === 5 && !promo && uci + 'q' === expect);
-  if (!ok) { // any other mating move is just as good
-    try { const t = new Chess(P.chess.fen()); const m = t.move({ from, to, promotion: promo }); ok = !!m && t.isCheckmate(); } catch { return false; }
-  }
-  if (!ok) {
+  let probe = null;
+  try { probe = new Chess(P.chess.fen()); } catch { return false; }
+  let m = null;
+  try { m = probe.move({ from, to, promotion: promo }); } catch { m = null; }
+  if (!m) { // not a legal move at all: just snap back
     P.failed = true;
     board.setPosition(P.chess.fen(), { animate: false });
     flash('bad', 'Not the move. Try again, or ask for a hint.');
     render();
     return false;
   }
+  let ok = uci === expect || (expect.length === 5 && !promo && uci + 'q' === expect);
+  if (!ok) ok = probe.isCheckmate(); // any other mating move is just as good
+  if (!ok) { showWrongMove(m, probe); return false; }
   try { const m = P.chess.move({ from, to, promotion: promo || (expect.length === 5 ? expect[4] : undefined) }); board.setPosition(P.chess.fen(), { animate: false }); board.setLastMove({ from: m.from, to: m.to }); board.setCheck(P.chess.inCheck() ? kingSq(P.chess) : null); playMoveSound(m); } catch { return false; }
   board.setCircles([]); board.setArrows([]);
+  P.msg = null;
   P.idx++;
   if (P.idx >= P.moves.length || P.chess.isCheckmate()) { solved(); return true; }
   P.busy = true;
   render();
   timer = setTimeout(() => { playUci(P.moves[P.idx]); P.idx++; P.busy = false; render(); }, 450);
   return true;
+}
+
+/** a legal wrong move is played on the board, marked, then taken back after a moment so the user can retry */
+function showWrongMove(m, after) {
+  P.failed = true;
+  P.busy = true;
+  clearTimeout(timer);
+  board.setInteractive(false);
+  const prevLast = board.lastMove;
+  board.setPosition(after.fen());
+  board.setLastMove({ from: m.from, to: m.to });
+  board.setCheck(after.inCheck() ? kingSq(after) : null);
+  board.setBadge({ sq: m.to, cls: 'miss' });
+  playMoveSound(m);
+  flash('bad', 'Not the move: try again');
+  render();
+  timer = setTimeout(() => {
+    board.setBadge(null);
+    board.setPosition(P.chess.fen());
+    board.setLastMove(prevLast);
+    board.setCheck(P.chess.inCheck() ? kingSq(P.chess) : null);
+    board.setInteractive(true);
+    P.busy = false;
+    render();
+  }, 800);
 }
 
 function flash(kind, text) { P.msg = { kind, text }; }
@@ -193,7 +222,7 @@ function action(a) {
   if (prog.mode !== 'puzzles' || !P) return;
   if (a === 'next') { nextPuzzle(); return; }
   if (a === 'retry') { startPuzzle(P.p); return; }
-  if (P.state !== 'play') return;
+  if (P.state !== 'play' || P.busy) return;
   if (a === 'hint') {
     const u = P.moves[P.idx];
     P.hints = Math.max(P.hints, 1);

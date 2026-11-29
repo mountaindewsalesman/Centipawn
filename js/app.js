@@ -14,7 +14,7 @@ import { jobState, cancelJobs } from './jobs.js';
 import { detectOllama } from './llm.js';
 import { rescoreStale } from './rescore.js';
 import { initBackup, exportSave, pickSaveFile, pickSaveFolder } from './backup.js';
-import { userColorIn } from './games.js';
+import { userColorIn, setRelay } from './games.js';
 
 async function boot() {
   if (location.protocol === 'file:') {
@@ -27,6 +27,7 @@ async function boot() {
     return;
   }
   await loadSettings();
+  setRelay(S.settings.relayUrl);
   preloadSounds();
   applyLook();
 
@@ -200,6 +201,7 @@ function initSettings() {
     $('#setAuto').checked = s.autoAnalyze;
     $('#setSound').checked = s.sound;
     $('#setCoords').checked = s.coords !== false;
+    $('#setRelay').value = s.relayUrl || '';
     const models = S.ollamaModels = await detectOllama();
     const sel = $('#setModel');
     if (models && models.length) {
@@ -232,6 +234,10 @@ function initSettings() {
     s.autoAnalyze = $('#setAuto').checked;
     s.sound = $('#setSound').checked;
     s.coords = $('#setCoords').checked;
+    const relay = $('#setRelay').value.trim();
+    if (relay && !/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(relay)) toast('That relay URL doesn\'t look like a Google Apps Script web app URL (https://script.google.com/…/exec).', 'err');
+    s.relayUrl = relay;
+    setRelay(relay);
     if (!$('#setModel').disabled) s.model = $('#setModel').value;
     for (const n of s.names.split(',')) rememberName(n.trim());
     saveSettings();
