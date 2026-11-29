@@ -13,17 +13,16 @@ import { initPuzzles, showPuzzles } from './puzzles.js';
 import { jobState, cancelJobs } from './jobs.js';
 import { detectOllama } from './llm.js';
 import { rescoreStale } from './rescore.js';
-import { startSync } from './sync.js';
-import { emit } from './state.js';
+import { initBackup, exportSave, pickSaveFile, pickSaveFolder } from './backup.js';
 import { userColorIn } from './games.js';
 
 async function boot() {
   if (location.protocol === 'file:') {
     document.body.innerHTML = `<div style="max-width:560px;margin:80px auto;font:16px/1.5 system-ui;color:#eee;background:#262421;padding:28px;border-radius:12px">
-      <h2>Start Chess Analyzer with the launcher</h2>
-      <p>Browsers block the chess engine when a page is opened straight from a file. Instead, double-click
-      <b>Start Chess Analyzer</b> (<code>start.command</code> on Mac, <code>start.bat</code> on Windows) in this folder —
-      it opens the app at <code>http://localhost:8765</code>.</p></div>`;
+      <h2>Open the hosted site instead</h2>
+      <p>Browsers block the chess engine and game downloads when a page is opened straight from a file.
+      Use <a style="color:#8cf" href="https://mountaindewsalesman.github.io/centipawn/">mountaindewsalesman.github.io/centipawn</a>,
+      or run <code>python3 -m http.server</code> in this folder and open <code>http://localhost:8000</code>.</p></div>`;
     document.body.style.background = '#2b2926';
     return;
   }
@@ -59,17 +58,9 @@ async function boot() {
   window.addEventListener('hashchange', route);
   route();
 
-  // bring back libraries from older launcher ports, and keep a copy on disk (needs the launcher)
-  startSync(S.games, {
-    onKv: async (kv) => { if (kv.settings) { await loadSettings(); applyLook(); renderAccountSwitch(); } },
-  }).then(async (res) => {
-    if (res.recovered) toast(`Recovered ${res.recovered} game${res.recovered === 1 ? '' : 's'} from earlier sessions`, 'ok');
-    else if (res.fromDisk) toast(`Loaded ${res.fromDisk} game${res.fromDisk === 1 ? '' : 's'} from your saved library`, 'ok');
-    if (res.recovered || res.fromDisk) { emit('games-changed'); route(); }
-  }).finally(() => {
-    rescoreStale(S.games); // reviews from older versions are refreshed in the background
-    setTimeout(warmPractice, 2500); // and the Practice tab's puzzle lists are prepared while idle
-  });
+  initBackup();
+  rescoreStale(S.games); // reviews from older versions are refreshed in the background
+  setTimeout(warmPractice, 2500); // and the Practice tab's puzzle lists are prepared while idle
   on('games-changed', () => setTimeout(warmPractice, 1500));
   on('game-updated', () => setTimeout(warmPractice, 1500));
 
@@ -224,6 +215,9 @@ function initSettings() {
     }
     dlg.showModal();
   });
+  $('#setExport').addEventListener('click', exportSave);
+  $('#setImport').addEventListener('click', pickSaveFile);
+  $('#setImportDir').addEventListener('click', pickSaveFolder);
   $('#saveSettings').addEventListener('click', () => {
     const s = S.settings;
     const namesBefore = s.names;

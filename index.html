@@ -86,9 +86,10 @@
           <div class="stack">
             <button class="btn" id="newBoard">Open empty analysis board</button>
             <div class="row">
-              <button class="btn grow" id="exportLib" title="Everything incl. analyses, as JSON">Back up library</button>
-              <button class="btn grow" id="importLib">Restore backup</button>
+              <button class="btn grow" id="exportLib" title="Games, analyses and settings in one JSON file">Export save file</button>
+              <button class="btn grow" id="importLib" title="A save file, or a zip of the old ~/.chess-analyzer folder">Import save file</button>
             </div>
+            <div class="muted small backup-hint"></div>
           </div>
         </div>
       </aside>
@@ -421,6 +422,16 @@
 
       <label class="check"><input type="checkbox" id="setCoords"> Show coordinates</label>
       <fieldset>
+        <legend>Your data</legend>
+        <p class="muted small">Games, analyses and settings are stored in this browser only. Export a save file to back them up or move to another browser. Import takes a save file, a .zip of the old <code>~/.chess-analyzer</code> folder, or that folder itself.</p>
+        <div class="row">
+          <button type="button" class="btn" id="setExport">Export save file</button>
+          <button type="button" class="btn" id="setImport">Import save file</button>
+          <button type="button" class="btn" id="setImportDir">Import folder…</button>
+        </div>
+        <p class="muted small backup-hint"></p>
+      </fieldset>
+      <fieldset>
         <legend>AI explanations (optional)</legend>
         <p class="muted small" id="llmStatus">Checking for a local Ollama install…</p>
         <label>Model <select id="setModel"></select></label>
@@ -434,6 +445,13 @@
 
   <div id="toasts"></div>
   <div id="dropHint" class="drop-hint hidden">Drop PGN or backup files to import</div>
+  <script>
+    // module scripts never run from file:// — say why instead of showing a dead page
+    if (location.protocol === 'file:') {
+      document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;font:16px/1.5 system-ui;color:#eee;background:#262421;padding:28px;border-radius:12px"><h2>Open the hosted site instead</h2><p>Browsers block this app when a page is opened straight from a file. Use <a style="color:#8cf" href="https://mountaindewsalesman.github.io/centipawn/">mountaindewsalesman.github.io/centipawn</a>, or run <code>python3 -m http.server</code> in this folder and open <code>http://localhost:8000</code>.</p></div>';
+      document.body.style.background = '#2b2926';
+    }
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

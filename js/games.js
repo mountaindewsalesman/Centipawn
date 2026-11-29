@@ -135,33 +135,48 @@ export function resultFor(game, color) {
 // ---------------------------------------------------------------- network
 
 /**
- * fetch a public API; if the browser's direct request is blocked (CORS / bot checks),
- * retry through the local launcher's small proxy (server.py).
+ * fetch a public API straight from the browser (api.chess.com and lichess.org both allow cross-origin requests).
+ * Retries a couple of times on rate limits / hiccups; throws errors that say what actually went wrong.
  */
 export async function apiFetch(url, opts = {}) {
-  let r = null;
-  try {
-    r = await fetch(url, opts);
-    if (r.ok || r.status === 404 || r.status === 429) return r;
-  } catch { /* fall through to proxy */ }
-  try {
-    const p = await fetch('proxy?url=' + encodeURIComponent(url), opts);
-    if (p.ok || p.status === 404 || p.status === 429 || !r) return p;
-  } catch { /* no proxy available (e.g. static hosting) */ }
-  if (r) return r;
-  throw new Error('Could not reach ' + new URL(url).hostname + '. Check your internet connection.');
+  const host = new URL(url).hostname;
+  if (location.protocol === 'file:') {
+    throw new Error('This page was opened from a file, which browsers block from reaching ' + host + '. Open the hosted site (https://mountaindewsalesman.github.io/centipawn/) or run `python3 -m http.server` in this folder instead.');
+  }
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 30000);
+    try {
+      const r = await fetch(url, { ...opts, signal: ctl.signal });
+      clearTimeout(timer);
+      if (r.status === 429 && attempt < 2) { await new Promise((res) => setTimeout(res, 1500 * (attempt + 1))); continue; }
+      return r;
+    } catch (e) {
+      clearTimeout(timer);
+      lastErr = e;
+      if (attempt < 2) await new Promise((res) => setTimeout(res, 600));
+    }
+  }
+  const timedOut = lastErr && lastErr.name === 'AbortError';
+  throw new Error(timedOut
+    ? `${host} took too long to answer. Try again in a moment.`
+    : `Could not reach ${host}. Check your internet connection; a VPN, firewall, or ad/privacy blocker extension may be blocking the request.`);
 }
 
 // ---------------------------------------------------------------- chess.com
 
 /** fetch games from the chess.com public API that ended in the last `days` days */
 export async function fetchChessCom(username, days, onProgress = () => {}) {
-  const u = username.trim().toLowerCase();
+  // accept a pasted profile link or "@name", ignore stray spaces/case
+  const u = username.trim().replace(/^.*chess\.com\/(?:member|players?)\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '').trim().toLowerCase();
   if (!u) throw new Error('Enter a chess.com username.');
+  days = Math.max(1, Math.floor(+days) || 30);
   const r = await apiFetch(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`);
   if (r.status === 404) throw new Error(`chess.com user "${username}" not found.`);
-  if (!r.ok) throw new Error(`chess.com returned ${r.status}. Try again in a minute.`);
-  const { archives = [] } = await r.json();
+  if (!r.ok) throw new Error(r.status === 429 ? 'chess.com is rate-limiting requests; wait a minute and retry.' : `chess.com returned ${r.status}. Try again in a minute.`);
+  let archives = [];
+  try { archives = (await r.json()).archives || []; } catch { throw new Error('chess.com sent a reply the app could not read. Try again in a minute.'); }
   const since = Date.now() - days * 86400000;
   const sinceMonth = new Date(since);
   const wanted = archives.filter((url) => {
@@ -170,11 +185,13 @@ export async function fetchChessCom(username, days, onProgress = () => {}) {
     return +m[1] > sinceMonth.getUTCFullYear() || (+m[1] === sinceMonth.getUTCFullYear() && +m[2] >= sinceMonth.getUTCMonth() + 1);
   });
   const games = [];
+  let failed = 0;
   for (let i = 0; i < wanted.length; i++) {
     onProgress(`Fetching ${wanted[i].slice(-7)} (${i + 1}/${wanted.length})…`);
     const res = await apiFetch(wanted[i]);
-    if (!res.ok) continue;
-    const j = await res.json();
+    if (!res.ok) { failed++; continue; }
+    let j;
+    try { j = await res.json(); } catch { failed++; continue; }
     for (const g of j.games || []) {
       if (g.rules !== 'chess' || !g.pgn || g.end_time * 1000 < since) continue;
       try {
@@ -192,6 +209,7 @@ export async function fetchChessCom(username, days, onProgress = () => {}) {
       } catch { /* skip unreadable games */ }
     }
   }
+  if (failed && !games.length) throw new Error(`chess.com did not return ${failed === 1 ? 'the month' : 'any of the months'} of games (HTTP errors). Try again in a minute.`);
   return games.sort((a, b) => b.date - a.date);
 }
 
