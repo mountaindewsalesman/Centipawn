@@ -235,7 +235,7 @@ export function initReview() {
       S.settings.toggles[t] = !S.settings.toggles[t];
       b.classList.toggle('on', S.settings.toggles[t]);
       saveSettings();
-      if (t === 'engine') { if (S.settings.toggles.engine) startLive(); else stopLive(); }
+      if (t === 'engine') { if (liveWanted()) startLive(); else stopLive(); }
       render();
     });
   });
@@ -552,8 +552,11 @@ function afterWrong() {
 // ---------------------------------------------------------------- live engine
 
 let liveRaf = 0;
+/** the Explorer tab always shows the engine's best moves, so the engine runs while it's open even with the toggle off */
+const explorerOpen = () => !$('#tab-explorer').classList.contains('hidden');
+const liveWanted = () => S.settings.toggles.engine || explorerOpen();
 function startLive() {
-  if (!S.settings.toggles.engine || !R.game) return;
+  if (!liveWanted() || !R.game) return;
   const fen = current().fen;
   if (R.live && R.live.fen === fen) return;
   R.live = { fen, lines: [], depth: 0, running: true };
@@ -577,7 +580,7 @@ function renderEngineLines() {
 }
 
 function engineLinesInto(box) {
-  const on = S.settings.toggles.engine;
+  const on = box.id === 'explorerEngine' ? liveWanted() : S.settings.toggles.engine;
   box.classList.toggle('hidden', !on);
   if (!on) return;
   const L = R.live;
@@ -632,7 +635,7 @@ export function render({ animate = true } = {}) {
   $('#graph').classList.toggle('hidden', !R.game.analysis);
   $('#graph').classList.toggle('spoiler', R.think.ask != null);
   graph.setPly(R.variation ? R.variation.base : R.ply);
-  if (S.settings.toggles.engine) startLive(); else renderEngineLines();
+  if (liveWanted()) startLive(); else renderEngineLines();
   renderExplorer(c);
 }
 
@@ -1389,6 +1392,7 @@ function showTab(tab) {
   $$('#panelTabs button[data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
   for (const t of ['review', 'depth', 'explorer']) $('#tab-' + t).classList.toggle('hidden', tab !== t);
   if (tab === 'explorer' && R.game) renderExplorer(current());
+  if (R.game) { if (liveWanted()) startLive(); else if (R.live) stopLive(); }
   if (tab === 'depth' && R.game) renderDepth();
   updateFades();
 }

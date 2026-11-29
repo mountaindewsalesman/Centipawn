@@ -64,10 +64,12 @@ async function run() {
   };
   try {
     status('Fetching games…', 0);
-    const fetched = f.site === 'lichess' ? await fetchLichess(user, 180, (m) => status(m, 0)) : await fetchChessCom(user, 180, (m) => status(m, 0));
+    // the most recent games however long ago (a lapsed account still gets scouted); 60 more than needed for the filters
+    const fetched = f.site === 'lichess' ? await fetchLichess(user, 3650, (m) => status(m, 0))
+      : await fetchChessCom(user, 3650, (m) => status(m, 0), { limit: +f.n + 60, timeClass: f.tc });
     let games = fetched.filter((g) => g.userColor && (f.tc === 'all' || g.timeClass === f.tc) && g.moves.length >= 10)
       .sort((a, b) => b.date - a.date).slice(0, +f.n);
-    if (!games.length) throw new Error(`No ${f.tc === 'all' ? '' : f.tc + ' '}games found for ${user} in the last 6 months.`);
+    if (!games.length) throw new Error(`No ${f.tc === 'all' ? '' : f.tc + ' '}games found for ${f.site} user ${user}.`);
     // reuse earlier analyses of the same games
     const cached = (await Store.get(cacheKey(f.site, user))) || { games: [] };
     const old = new Map(cached.games.map((g) => [g.id, g]));
@@ -97,7 +99,7 @@ async function run() {
     status(SC.cancel ? 'Stopped — the report uses the games analyzed so far.' : `Done — ${games.filter((g) => g.analysis).length} games analyzed.`, 1);
   } catch (e) {
     toast(e.message || String(e), 'err');
-    $('#scStatus').classList.add('hidden');
+    status(e.message || String(e), 0); // keep the reason on screen, not just in a toast
   } finally {
     SC.running = false;
     render();

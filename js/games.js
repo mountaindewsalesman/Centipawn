@@ -167,7 +167,11 @@ export async function apiFetch(url, opts = {}) {
 // ---------------------------------------------------------------- chess.com
 
 /** fetch games from the chess.com public API that ended in the last `days` days */
-export async function fetchChessCom(username, days, onProgress = () => {}) {
+/**
+ * opts.limit: stop once this many games are found, reading the newest months first (Scout: "last N games", however
+ * long ago they were played). opts.timeClass: only games of this time class count.
+ */
+export async function fetchChessCom(username, days, onProgress = () => {}, opts = {}) {
   // accept a pasted profile link or "@name", ignore stray spaces/case
   const u = username.trim().replace(/^.*chess\.com\/(?:member|players?)\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '').trim().toLowerCase();
   if (!u) throw new Error('Enter a chess.com username.');
@@ -186,14 +190,17 @@ export async function fetchChessCom(username, days, onProgress = () => {}) {
   });
   const games = [];
   let failed = 0;
-  for (let i = 0; i < wanted.length; i++) {
-    onProgress(`Fetching ${wanted[i].slice(-7)} (${i + 1}/${wanted.length})…`);
+  const limit = opts.limit || Infinity;
+  if (opts.limit) wanted.reverse();
+  for (let i = 0; i < wanted.length && games.length < limit; i++) {
+    onProgress(opts.limit ? `Fetching ${wanted[i].slice(-7)} · ${games.length} of ${limit} games so far…` : `Fetching ${wanted[i].slice(-7)} (${i + 1}/${wanted.length})…`);
     const res = await apiFetch(wanted[i]);
     if (!res.ok) { failed++; continue; }
     let j;
     try { j = await res.json(); } catch { failed++; continue; }
     for (const g of j.games || []) {
       if (g.rules !== 'chess' || !g.pgn || g.end_time * 1000 < since) continue;
+      if (opts.timeClass && opts.timeClass !== 'all' && (g.time_class === 'daily' ? 'daily' : g.time_class) !== opts.timeClass) continue;
       try {
         const game = gameFromPgn(g.pgn, {
           id: 'cc-' + (g.uuid || hash(g.url)),
