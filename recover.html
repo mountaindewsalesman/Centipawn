@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Chess Analyzer recovery</title>
+<script>
+// Loaded in a hidden frame by the main app on another port: reads this port's library (browsers keep one per
+// port) and hands it to the app, which merges it into the main library. Read-only: nothing here is changed.
+(function () {
+  function send(msg) { parent.postMessage(Object.assign({ type: 'ca-recover', port: location.port }, msg), '*'); }
+  var req = indexedDB.open('chess-analyzer');
+  req.onerror = function () { send({ games: [], kv: {} }); };
+  // no library ever existed on this port: don't create an empty database here
+  req.onupgradeneeded = function () { req.transaction.abort(); };
+  req.onsuccess = function () {
+    var db = req.result;
+    if (!db.objectStoreNames.contains('games')) { db.close(); send({ games: [], kv: {} }); return; }
+    var stores = ['games'].concat(db.objectStoreNames.contains('kv') ? ['kv'] : []);
+    var t = db.transaction(stores, 'readonly');
+    var out = { games: [], kv: {} };
+    t.objectStore('games').getAll().onsuccess = function (e) { out.games = e.target.result || []; };
+    if (stores.length > 1) {
+      var kv = t.objectStore('kv');
+      kv.getAllKeys().onsuccess = function (e) {
+        (e.target.result || []).forEach(function (k) { kv.get(k).onsuccess = function (ev) { out.kv[k] = ev.target.result; }; });
+      };
+    }
+    t.oncomplete = function () { db.close(); send(out); };
+    t.onerror = function () { send({ games: [], kv: {} }); };
+  };
+})();
+</script>

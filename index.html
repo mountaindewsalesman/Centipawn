@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Analyzer</title>
+  <meta name="description" content="Free, local chess game review powered by Stockfish.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%232f80ea'/%3E%3Cpath d='M14 31h14v-3c0-5-2-7-2-11 0-3 1-4 1-6l-4-3-2 3c-5 1-8 5-9 10l3 2 4-3 1 1c-3 3-6 5-6 10z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/library">
+      <span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="assets/pieces.svg#wn"></use></svg></span>
+      <span>Chess Analyzer</span>
+    </a>
+    <nav class="tabs" id="nav">
+      <a href="#/library" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Games</a>
+      <a href="#/analysis" data-view="analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>Analysis</a>
+      <a href="#/play" data-view="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 20h6M10 16h4l1-6H9zM12 4v3M10.5 5.5h3"/></svg>Play</a>
+      <a href="#/practice" data-view="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>Practice</a>
+      <a href="#/scout" data-view="scout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Scout</a>
+      <a href="#/insights" data-view="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Insights</a>
+    </nav>
+    <div class="topbar-right">
+      <label class="acct-switch" title="Whose games the Games, Insights and Practice tabs show">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <select id="acctSel" aria-label="Account"></select>
+      </label>
+      <div id="jobStatus" class="job-status hidden"></div>
+      <span id="engineChip" class="chip-status" title="Stockfish runs locally in your browser">Engine loading…</span>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================= LIBRARY ======================= -->
+    <section id="view-library" class="view">
+      <aside class="import-col">
+        <div class="card">
+          <h3><span class="src-dot cc"></span>chess.com</h3>
+          <form id="ccForm" class="stack">
+            <input id="ccUser" placeholder="chess.com username" autocomplete="off" spellcheck="false">
+            <div class="row">
+              <label class="muted small" for="ccDays">Last</label>
+              <input id="ccDays" type="number" min="1" max="3650" value="30" class="num">
+              <span class="muted small">days</span>
+              <button class="btn primary grow" type="submit">Fetch games</button>
+            </div>
+          </form>
+          <div class="muted small" id="ccMsg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Paste PGN or FEN</h3>
+          <textarea id="pasteBox" rows="5" spellcheck="false" placeholder="Paste one or many PGN games, a FEN, or a lichess game link…"></textarea>
+          <div class="row">
+            <button class="btn primary grow" id="pasteImport">Import</button>
+            <button class="btn" id="fileImport" title="Open .pgn / .json files">Open file…</button>
+          </div>
+          <div class="muted small">Tip: you can also drop .pgn or backup .json files anywhere on the page.</div>
+        </div>
+
+        <details class="card">
+          <summary><h3><span class="src-dot li"></span>lichess</h3></summary>
+          <form id="liForm" class="stack">
+            <input id="liUser" placeholder="lichess username" autocomplete="off" spellcheck="false">
+            <div class="row">
+              <label class="muted small" for="liDays">Last</label>
+              <input id="liDays" type="number" min="1" max="3650" value="30" class="num">
+              <span class="muted small">days</span>
+              <button class="btn grow" type="submit">Fetch games</button>
+            </div>
+          </form>
+          <div class="muted small" id="liMsg"></div>
+        </details>
+
+        <div class="card">
+          <h3>Board &amp; files</h3>
+          <div class="stack">
+            <button class="btn" id="newBoard">Open empty analysis board</button>
+            <div class="row">
+              <button class="btn grow" id="exportLib" title="Everything incl. analyses, as JSON">Back up library</button>
+              <button class="btn grow" id="importLib">Restore backup</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div class="lib-main">
+        <div class="filters">
+          <div class="seg" data-key="tc">
+            <button data-v="all">All</button><button data-v="bullet">Bullet</button><button data-v="blitz">Blitz</button>
+            <button data-v="rapid">Rapid</button><button data-v="classical">Classical</button><button data-v="daily">Daily</button>
+          </div>
+          <div class="seg" data-key="period" title="Period">
+            <button data-v="7">7d</button><button data-v="30">30d</button><button data-v="90">90d</button><button data-v="365">1y</button><button data-v="0">All time</button>
+          </div>
+          <div class="seg" data-key="result" title="Result">
+            <button data-v="all">Any result</button><button data-v="win">Won</button><button data-v="loss">Lost</button><button data-v="draw">Drawn</button>
+          </div>
+          <div class="seg" data-key="color" title="Colour of the main player (the account chosen at the top right)">
+            <button data-v="all">Both</button><button data-v="w">White</button><button data-v="b">Black</button>
+          </div>
+          <div class="seg" data-key="has" title="Only games where the main player played a move like this">
+            <button data-v="any">Any moves</button><button data-v="brilliant" class="has-b">!! Brilliant</button><button data-v="great" class="has-g">! Great</button><button data-v="blunder" class="has-x">?? Blunder</button><button data-v="miss" class="has-m">✕ Miss</button>
+          </div>
+          <input id="searchBox" type="search" placeholder="Search players, openings…" class="grow">
+          <span id="libHidden" class="lib-hidden muted small hidden"></span>
+        </div>
+
+        <div class="lib-stats" id="libStats"></div>
+        <div class="lib-chart hidden" id="libChart"></div>
+
+        <div class="lib-actions" id="libActions">
+          <button class="btn primary" id="analyzeAll">Analyze unanalyzed</button>
+          <button class="btn hidden" id="humanAll" title="Older reviews judge moves like a pure engine. This adds the human-aware data (Maia + a few engine searches per mistake) without redoing the engine pass.">Update older reviews</button>
+          <button class="btn" id="reanalyzeBtn" title="Re-analyze games in bulk, with the judgement of your choice">Re-analyze…</button>
+          <button class="btn" id="practiceBtn" title="Turn the mistakes in these games into puzzles (Practice tab)">Practice these games</button>
+          <span class="spacer"></span>
+          <button class="btn" id="exportPgn" title="Annotated PGN of the games shown">Export shown as PGN</button>
+        </div>
+        <div class="lib-actions sel-bar hidden" id="selBar">
+          <b id="selCount"></b>
+          <button class="btn primary" id="selAnalyze">Analyze</button>
+          <button class="btn" id="selReanalyze" title="Re-analyze the selected games, with the judgement of your choice">Re-analyze…</button>
+          <button class="btn" id="selExport">Export PGN</button>
+          <button class="btn danger" id="selDelete">Delete</button>
+          <span class="spacer"></span>
+          <button class="btn ghost" id="selClear">Clear selection</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="games">
+            <thead id="gamesHead"></thead>
+            <tbody id="gamesBody"></tbody>
+          </table>
+          <div id="emptyLib" class="empty hidden">
+            <div class="empty-art">♞</div>
+            <h2>No games yet</h2>
+            <p>Enter your chess.com username on the left to pull your recent games, or paste a PGN.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= ANALYSIS ======================= -->
+    <section id="view-analysis" class="view hidden">
+      <div class="analysis">
+        <div class="board-col">
+          <div class="player-bar" id="topPlayer"></div>
+          <div class="board-wrap">
+            <div class="evalbar" id="evalBar"><div class="evalbar-fill"></div><span class="evalbar-label"></span></div>
+            <div id="board"></div>
+          </div>
+          <div class="player-bar" id="bottomPlayer"></div>
+          <div class="controls">
+            <button class="icon-btn" data-nav="start" title="Start (↑)">⏮</button>
+            <button class="icon-btn" data-nav="prev" title="Previous (←)">◀</button>
+            <button class="icon-btn" data-nav="play" title="Auto-play (space)" id="playBtn">▶︎▶︎</button>
+            <button class="icon-btn" data-nav="next" title="Next (→)">▶</button>
+            <button class="icon-btn" data-nav="end" title="End (↓)">⏭</button>
+            <span class="spacer"></span>
+            <button class="icon-btn" data-nav="flip" title="Flip board (F)">⇅</button>
+          </div>
+          <div class="toggles" id="toggles">
+            <button data-t="best" title="Green arrow: the better move when a move was not best">Best move</button>
+            <button data-t="threat" title="Red arrows: the refutation of a bad move and attacks on hanging pieces">Threats</button>
+            <button data-t="hanging" title="Red ring: pieces that can be won right now">Hanging</button>
+            <button data-t="pins" title="Purple line: pinned pieces">Pins</button>
+            <button data-t="loose" title="Yellow dot: undefended pieces">Undefended</button>
+            <button data-t="attacked" title="Orange ring: pieces attacked by a cheaper piece">Attacked</button>
+            <button data-t="engine" title="Live Stockfish lines for the position on the board">Engine</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="side side-a">
+            <div class="game-head" id="gameHead"></div>
+            <div id="analyzeBox"></div>
+            <div id="graph"></div>
+            <div class="panel-tabs" id="panelTabs">
+              <button data-tab="review" class="on" title="The move on the board explained — or the summary of the game at the start position">Review</button>
+              <button data-tab="depth" title="Everything about the move on the board, or about the whole game">In depth</button>
+              <button data-tab="explorer" title="What other players chose here (opening explorer), and exact results with 7 or fewer pieces (endgame tablebase)">Explorer</button>
+            </div>
+            <div class="tab-body" id="tab-review">
+              <div class="coach" id="coach"></div>
+              <div id="tab-summary"></div>
+            </div>
+            <div class="tab-body hidden" id="tab-depth"></div>
+            <div class="tab-body hidden" id="tab-explorer"><div id="explorerBox" class="explorer"></div></div>
+          </div>
+          <div class="side side-b">
+            <div class="side-title" id="movesTitle">Moves</div>
+            <div class="tab-body" id="tab-moves">
+              <div id="engineLines" class="engine-lines hidden"></div>
+              <div id="moveList" class="move-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= PLAY (vs Maia) ======================= -->
+    <section id="view-play" class="view hidden">
+      <div class="practice play">
+        <div class="board-col">
+          <div class="pz-bar" id="playTop"></div>
+          <div class="board-wrap">
+            <div class="evalbar hidden" id="playEval"><div class="evalbar-fill"></div><span class="evalbar-label"></span></div>
+            <div id="playBoard"></div>
+          </div>
+          <div class="pz-bar" id="playBottom"></div>
+          <div class="pz-nav">
+            <button class="icon-btn" data-ph="start" title="First position (↑)">⏮</button>
+            <button class="icon-btn" data-ph="prev" title="Back (←)">◀</button>
+            <button class="icon-btn" data-ph="next" title="Forward (→)">▶</button>
+            <button class="icon-btn" data-ph="end" title="Latest position (↓)">⏭</button>
+            <span id="playNavInfo" class="muted small"></span>
+            <span class="spacer"></span>
+            <button class="icon-btn" data-ph="flip" title="Flip board (F)">⇅</button>
+          </div>
+          <div id="playLine" class="play-line hidden"></div>
+        </div>
+        <div class="panel pz-panel" id="playPanel"></div>
+      </div>
+    </section>
+
+    <!-- ======================= PRACTICE ======================= -->
+    <section id="view-practice" class="view hidden">
+      <!-- home: pick a mode (no board until then) -->
+      <div id="pzHome" class="pz-home">
+        <div class="pz-playersbox">
+          <div class="pz-pb-head"><b>Players</b> <span class="muted small">— practise positions from these accounts' games</span>
+            <span class="spacer"></span>
+            <button class="btn ghost small-btn" id="pzAll">All</button><button class="btn ghost small-btn" id="pzNone">None</button></div>
+          <div id="pzPlayers" class="pz-pb-list"></div>
+          <label class="pz-toggle pz-opp"><input type="checkbox" id="pzOpp"> Also puzzles from the opponents' side <span class="muted small">(positions of whoever they played against)</span></label>
+        </div>
+        <div class="pz-filters">
+          <div class="seg" data-pkey="tc">
+            <button data-v="all">All</button><button data-v="bullet">Bullet</button><button data-v="blitz">Blitz</button><button data-v="rapid">Rapid</button><button data-v="daily">Daily</button>
+          </div>
+          <div class="seg" data-pkey="period">
+            <button data-v="30">30 days</button><button data-v="90">90 days</button><button data-v="365">1 year</button><button data-v="0">All time</button>
+          </div>
+          <div class="seg" data-pkey="skip" title="Leave out puzzles you've already done">
+            <button data-v="all">Everything</button><button data-v="solved" title="Hide puzzles you solved; ones you got wrong still come back">Skip solved</button><button data-v="done" title="Only puzzles you haven't tried yet">New only</button>
+          </div>
+        </div>
+        <div id="pzCards" class="pz-cards"></div>
+      </div>
+
+      <!-- session: board + puzzle -->
+      <div id="pzSession" class="practice hidden">
+        <div class="board-col">
+          <div class="pz-turn" id="pzTurn"></div>
+          <div class="pz-bar" id="pzTop"></div>
+          <div class="board-wrap">
+            <div class="evalbar hidden" id="pzEval"><div class="evalbar-fill"></div><span class="evalbar-label"></span></div>
+            <div id="pzBoard"></div>
+          </div>
+          <div class="pz-bar" id="pzBottom"></div>
+          <div class="pz-nav">
+            <button class="icon-btn" data-h="start" title="First position (↑)">⏮</button>
+            <button class="icon-btn" data-h="prev" title="Back (←)">◀</button>
+            <button class="icon-btn" data-h="next" title="Forward (→)">▶</button>
+            <button class="icon-btn" data-h="end" title="Latest position (↓)">⏭</button>
+            <span id="pzNavInfo" class="muted small"></span>
+            <span class="spacer"></span>
+            <span id="pzEvalText" class="small"></span>
+          </div>
+        </div>
+        <div class="panel pz-panel">
+          <div class="pz-sesshead">
+            <button class="btn ghost" id="pzBack" title="Back to all practice modes">← All modes</button>
+            <div class="pz-sesstitle"><b id="pzModeName"></b><span id="pzModeSub" class="muted small"></span></div>
+            <select id="pzTheme" class="hidden" title="Only puzzles of this kind"></select>
+          </div>
+          <div id="pzBody" class="pz-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= SCOUT ======================= -->
+    <section id="view-scout" class="view hidden">
+      <div class="insights">
+        <form id="scForm" class="filters sc-form">
+          <div class="seg" data-skey="site"><button type="button" data-v="chess.com">chess.com</button><button type="button" data-v="lichess">lichess</button></div>
+          <input id="scUser" placeholder="Opponent's username" autocomplete="off" spellcheck="false">
+          <div class="seg" data-skey="tc" title="Time control">
+            <button type="button" data-v="all">All</button><button type="button" data-v="bullet">Bullet</button><button type="button" data-v="blitz">Blitz</button><button type="button" data-v="rapid">Rapid</button><button type="button" data-v="daily">Daily</button>
+          </div>
+          <div class="seg" data-skey="n" title="How many recent games">
+            <button type="button" data-v="15">15 games</button><button type="button" data-v="30">30</button><button type="button" data-v="60">60</button>
+          </div>
+          <button class="btn primary" type="submit">Scout</button>
+          <div id="scStatus" class="sc-status hidden"><span id="scStatusText"></span><span class="bar"><i id="scBar"></i></span><button type="button" class="btn ghost small-btn" id="scStop">Stop</button></div>
+        </form>
+        <div id="scReport" class="insights"></div>
+      </div>
+    </section>
+
+    <!-- ======================= INSIGHTS ======================= -->
+    <section id="view-insights" class="view hidden">
+      <div class="insights" id="insights"></div>
+    </section>
+  </main>
+
+  <!-- bulk re-analysis -->
+  <dialog id="reanalyzeDlg">
+    <form method="dialog" class="settings">
+      <h2>Re-analyze games</h2>
+      <fieldset>
+        <legend>Games</legend>
+        <label class="check"><input type="radio" name="raScope" value="selected"> <span id="raSelected">The selected games</span></label>
+        <label class="check"><input type="radio" name="raScope" value="shown" checked> <span id="raShown">The games shown</span></label>
+        <label class="check"><input type="radio" name="raScope" value="all"> <span id="raAll">Every game in the library</span></label>
+      </fieldset>
+      <label>Judge moves with
+        <select id="raStyle">
+          <option value="human">Objective (recommended) — the engine's verdict, minus engine-only lines</option>
+          <option value="relative">Relative to the players' ratings — errors count less when they're hard to see at that level</option>
+          <option value="engine">Engine-strict — like chess.com, every engine preference counts</option>
+        </select>
+        <span class="muted small">This is the same setting as in Settings and applies to every game. Every analysis keeps what all three need, so you can switch back at any time without re-analyzing.</span>
+      </label>
+      <fieldset>
+        <legend>How</legend>
+        <label class="check"><input type="radio" name="raKind" value="human" checked> <span>Keep the engine analysis, refresh the human data and explanations <span class="muted small">(about 5 s a game)</span></span></label>
+        <label class="check"><input type="radio" name="raKind" value="analyze"> Full re-analysis — engine too — at
+          <select id="raDepth">
+            <option value="12">depth 12</option>
+            <option value="14">depth 14</option>
+            <option value="16">depth 16</option>
+            <option value="18">depth 18</option>
+            <option value="20">depth 20</option>
+          </select>
+        </label>
+        <p class="muted small" id="raEstimate"></p>
+      </fieldset>
+      <div class="row end">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn primary" id="raStart" value="start">Start</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- settings -->
+  <dialog id="settingsDlg">
+    <form method="dialog" class="settings">
+      <h2>Settings</h2>
+      <label>Your own usernames <span class="muted small">(optional, comma separated — only used to say "you" in game reviews. Fetching someone's games never makes them "you".)</span>
+        <input id="setNames" spellcheck="false">
+      </label>
+      <label>Move judgement
+        <select id="setReviewStyle">
+          <option value="human">Objective (recommended) — the engine's verdict, minus engine-only lines</option>
+          <option value="relative">Relative to the players' ratings — errors count less when they're hard to see at that level</option>
+          <option value="engine">Engine-strict — like chess.com, every engine preference counts</option>
+        </select>
+        <span class="muted small">Objective: a line only stops counting if it needs a move that even 2700-rated players play less than 1 time in 100 (per Maia, a network trained on human games, running locally) — the same bar for every game. Relative: every move is weighed by how often players at that rating find it — gentler, but the same move can be judged differently at different ratings. Switching is instant; explanations are written the same way in all three. Accuracy and ACPL are pure engine either way.</span>
+      </label>
+      <div class="grid2">
+        <label>Review depth
+          <select id="setDepth">
+            <option value="12">Fast (depth 12)</option>
+            <option value="14">Standard (depth 14, as Chesskit)</option>
+            <option value="16">Thorough (depth 16)</option>
+            <option value="20">Deep (depth 20)</option>
+          </select>
+        </label>
+        <label>Batch depth <span class="muted small">(Analyze all)</span>
+          <select id="setBatchDepth">
+            <option value="10">Quick (depth 10)</option>
+            <option value="12">Fast (depth 12)</option>
+            <option value="14">Standard (depth 14, as Chesskit)</option>
+            <option value="16">Thorough (depth 16)</option>
+          </select>
+        </label>
+        <label>Engine threads
+          <input id="setWorkers" type="number" min="1" max="32">
+        </label>
+        <label>Board theme
+          <select id="setTheme">
+            <option value="slate">Slate</option>
+            <option value="green">Green</option>
+            <option value="brown">Brown</option>
+            <option value="blue">Blue</option>
+            <option value="gray">Gray</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="setAuto"> Auto-analyze newly imported games</label>
+      <label class="check"><input type="checkbox" id="setSound"> Move sounds <span class="muted small">(plays your own files from assets/sounds — see the README there)</span></label>
+
+      <label class="check"><input type="checkbox" id="setCoords"> Show coordinates</label>
+      <fieldset>
+        <legend>AI explanations (optional)</legend>
+        <p class="muted small" id="llmStatus">Checking for a local Ollama install…</p>
+        <label>Model <select id="setModel"></select></label>
+      </fieldset>
+      <div class="row end">
+        <button class="btn" value="cancel">Close</button>
+        <button class="btn primary" id="saveSettings" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts"></div>
+  <div id="dropHint" class="drop-hint hidden">Drop PGN or backup files to import</div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
