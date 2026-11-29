@@ -8,12 +8,12 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 1 | Analysis: pin the best-moves bar so it doesn't scroll; show best moves in the Explorer tab; move the Maia "stretch at your level" note out of the spotlight (into Explorer) | A (haiku) | ☑ | Pinned the strip above the move list. Best lines and the Maia note now show in Explorer. Old saved comments have the note stripped. |
 | 2 | Clean up the Scout and Insights tabs (cut hard) | B (sonnet) | ☑ | Insights: top-5 weaknesses with example positions, one accuracy trend, costly openings. Scout: openings by colour, tendencies, how to play them. About 250 lines cut. |
 | 3 | Practice: only generate puzzles a human can solve (short, forcing, one clear answer) | C (sonnet) | ☑ | New `js/puzzlefilter.js`: ≤3 player moves, a ≥15% win-chance gap to the 2nd-best move, forced replies, no already-decided positions. Results cached. To do: Spot-the-threat and Only-move puzzles don't use the new filter yet. |
-| 4 | Move classification parity with chess.com (brilliant / great / best, etc.) | D (opus) | ◐ | The public chess.com API only gives accuracies, not per-move labels. We calibrate against chess.com's published rules plus accuracy figures. |
+| 4 | Move classification parity with chess.com (brilliant / great / best, etc.) | D (opus) | ☑ | New `js/special.js`. **Brilliant:** real sacrifices only. A piece that is won straight back doesn't count; neither do desperado captures, check escapes or the mating move. Up to about −0.5 for the mover is allowed. **Great:** the next-best move must lose ≥10% win chance (was 15%). The 74-case test set (`node tests/classify.mjs`) went from 65 to 74 agreeing. Old reviews are re-scored automatically. chess.com has no public per-move labels; calibrated on rules, accuracies and known examples. To do: calibrate on games below 1500. |
 | 5 | New **Puzzles & Board Vision** tab (lichess open puzzle DB + blindfold/"reconstruct the board" drills) | E (sonnet) | ☑ | New **Puzzles** tab with 3 modes. **Puzzles:** 6,000 lichess puzzles (0.66 MB) rated 600–2600, rating band and theme filters, local rating and streak, hint, solution. **Board Vision:** 4–16+ ply lines played in your head, then rebuild the board or answer questions; scored square by square with a diff. **Drills:** square colours, knight routes. Rebuild the data with `tools/build-puzzles.mjs`. |
 | 6 | Packaging: static GitHub Pages site (no Python), data in browser storage, import/export save file (migrates the old `~/.chess-analyzer` data); fix chess.com import for fresh installs | F (sonnet) | ☑ | Static site; the Python launchers are removed. `js/backup.js` exports/imports a save file and also takes the old `~/.chess-analyzer` data as a zip or folder. Pages workflow added. chess.com: fetches directly with a retry on rate limits, clear error messages, profile links accepted. file:// opens show a warning. |
 | 7 | Answer: where does the save data live? | me | ☑ | See below |
-| 9 | Rebrand to **Centipawn**: round dark-blue pawn logo (`assets/logo.svg`) used for the header and favicon, deeper blue accent, renamed in the UI | me | ◐ | UI done. README updated. **You:** rename the repo on GitHub (Settings → General). |
-| 8 | Merge agent branches, test, push | me | ◐ | A, B, C, E, F merged; full test on a GitHub-Pages-style subpath running |
+| 9 | Rebrand to **Centipawn**: round dark-blue pawn logo (`assets/logo.svg`) used for the header and favicon, deeper blue accent, renamed in the UI | me | ☑ | UI done. README updated. **You:** rename the repo on GitHub (Settings → General). |
+| 8 | Merge agent branches, test, push | me | ☑ | All merged. Tested end to end on a GitHub-Pages-style path: import, analysis, Explorer, Scout, Puzzles. Also fixed the header overflow, Explorer best moves with the engine off, and Scout on accounts with no recent games. |
 
 ## Where your data lives (answer to #7)
 
@@ -34,3 +34,10 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 - C done: practice puzzle filter (merged)
 - E done: Puzzles & Board Vision tab (merged, screenshots checked)
 - F done: static site + save files (merged)
+- D done: classification parity (merged, 74/74 on test set)
+- All merged & tested. Next: PR into main → Pages goes live.
+
+## Follow-ups (not started)
+- Practice: apply the new filter to "Spot the threat" and "Only move" puzzles
+- Classification: calibrate on games below 1500
+- Board Vision: coordinates-only drill
