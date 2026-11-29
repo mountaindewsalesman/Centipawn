@@ -1,0 +1,815 @@
+{
+ "about": "Move-classification parity cases. expect: labels that count as agreement; not: labels that count as disagreement even if listed. Hand-built cases are famous sacrifices and rule cases from chess.com's published classification rules; lichess-* are lichess puzzles (CC0) whose first solution move is the unique saving/winning move, i.e. chess.com Great by its own definition.",
+ "cases": [
+  {
+   "id": "fischer-byrne-na4",
+   "moves": "1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O 5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7 9.Rd1 Nb6 10.Qc5 Bg4 11.Bg5 Na4",
+   "expect": [
+    "brilliant"
+   ],
+   "source": "D. Byrne - Fischer, New York 1956 ('Game of the Century'), 11...Na4!!",
+   "note": "knight offered to Nc3 in a roughly level position"
+  },
+  {
+   "id": "fischer-byrne-be6",
+   "moves": "1.Nf3 Nf6 2.c4 g6 3.Nc3 Bg7 4.d4 O-O 5.Bf4 d5 6.Qb3 dxc4 7.Qxc4 c6 8.e4 Nbd7 9.Rd1 Nb6 10.Qc5 Bg4 11.Bg5 Na4 12.Qa3 Nxc3 13.bxc3 Nxe4 14.Bxe7 Qb6 15.Bc4 Nxc3 16.Bc5 Rfe8+ 17.Kf1 Be6",
+   "expect": [
+    "brilliant"
+   ],
+   "source": "D. Byrne - Fischer, New York 1956, 17...Be6!! (queen sacrifice)"
+  },
+  {
+   "id": "kasparov-topalov-rxd4",
+   "moves": "1.e4 d6 2.d4 Nf6 3.Nc3 g6 4.Be3 Bg7 5.Qd2 c6 6.f3 b5 7.Nge2 Nbd7 8.Bh6 Bxh6 9.Qxh6 Bb7 10.a3 e5 11.O-O-O Qe7 12.Kb1 a6 13.Nc1 O-O-O 14.Nb3 exd4 15.Rxd4 c5 16.Rd1 Nb6 17.g3 Kb8 18.Na5 Ba8 19.Bh3 d5 20.Qf4+ Ka7 21.Rhe1 d4 22.Nd5 Nbxd5 23.exd5 Qd6 24.Rxd4",
+   "expect": [
+    "brilliant"
+   ],
+   "source": "Kasparov - Topalov, Wijk aan Zee 1999, 24.Rxd4!! (rook sacrifice)"
+  },
+  {
+   "id": "legal-nxe5",
+   "moves": "1.e4 e5 2.Nf3 d6 3.Bc4 Bg4 4.Nc3 g6 5.Nxe5",
+   "expect": [
+    "brilliant"
+   ],
+   "source": "Legal's mate pattern (Legal - Saint Brie, Paris 1750): 5.Nxe5!! offers the queen",
+   "note": "taking the queen allows mate in 2; otherwise White is a clean pawn up"
+  },
+  {
+   "id": "reti-tartakower-qd8",
+   "moves": "1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6 5.Qd3 e5 6.dxe5 Qa5+ 7.Bd2 Qxe5 8.O-O-O Nxe4 9.Qd8+",
+   "expect": [
+    "brilliant",
+    "best"
+   ],
+   "source": "Reti - Tartakower, Vienna 1910, 9.Qd8+!! Kxd8 10.Bg5++ mates",
+   "note": "queen sac that mates; chess.com may call it Best if the alternatives also win outright"
+  },
+  {
+   "id": "opera-qb8",
+   "moves": "1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 cxb5 11.Bxb5+ Nbd7 12.O-O-O Rd8 13.Rxd7 Rxd7 14.Rd1 Qe6 15.Bxd7+ Nxd7 16.Qb8+",
+   "expect": [
+    "brilliant",
+    "best"
+   ],
+   "source": "Morphy - Duke of Brunswick & Count Isouard, Paris 1858 (Opera Game), 16.Qb8+!!",
+   "note": "already completely winning (other moves also win), so chess.com's 'not completely winning' rule may withhold Brilliant"
+  },
+  {
+   "id": "opera-rxd7",
+   "moves": "1.e4 e5 2.Nf3 d6 3.d4 Bg4 4.dxe5 Bxf3 5.Qxf3 dxe5 6.Bc4 Nf6 7.Qb3 Qe7 8.Nc3 c6 9.Bg5 b5 10.Nxb5 cxb5 11.Bxb5+ Nbd7 12.O-O-O Rd8 13.Rxd7",
+   "not": [
+    "brilliant",
+    "great"
+   ],
+   "expect": [
+    "best",
+    "excellent"
+   ],
+   "source": "Opera Game 13.Rxd7: rook for knight, but material is won straight back (Rxd7 Rd1) — an exchange, not a sacrifice; White is already winning"
+  },
+  {
+   "id": "recapture-exd5",
+   "moves": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.Nc3 Nf6 5.d3 d6 6.Bg5 h6 7.Bxf6 Qxf6",
+   "expect": [
+    "best",
+    "excellent",
+    "book"
+   ],
+   "source": "rule: a plain recapture is never Brilliant/Great (chess.com help center)"
+  },
+  {
+   "id": "trade-bxc6",
+   "moves": "1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 dxc6 5.O-O f6 6.d4 Bg4 7.dxe5 Qxd1 8.Rxd1",
+   "expect": [
+    "best",
+    "excellent",
+    "book"
+   ],
+   "source": "rule: recapturing a queen trade is not Great/Brilliant"
+  },
+  {
+   "id": "free-queen",
+   "moves": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.d3 Be7 5.O-O O-O 6.Re1 d6 7.c3 Bg4 8.Qb3 Qd7 9.Qxb7 Rfb8 10.Qxc6 Qxc6",
+   "expect": [
+    "best",
+    "excellent"
+   ],
+   "source": "rule: capturing free material (here the queen) is Best, not Great"
+  },
+  {
+   "id": "fork-trick-nxe4",
+   "moves": "1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Nc3 a6 5.a4 Nxe4",
+   "not": [
+    "brilliant"
+   ],
+   "expect": [
+    "best",
+    "excellent",
+    "great",
+    "good",
+    "book"
+   ],
+   "source": "fork trick: ...Nxe4 Nxe4 d5 wins the piece back at once — a pseudo-sacrifice, not Brilliant"
+  },
+  {
+   "id": "winning-anyway-sac",
+   "fen": "6k1/5ppp/8/8/8/8/1Q3PPP/1R4K1 w - - 0 1",
+   "moves": "1.Qb8+",
+   "not": [
+    "brilliant",
+    "great"
+   ],
+   "expect": [
+    "best",
+    "excellent"
+   ],
+   "source": "rule: no Brilliant when already completely winning (queen + rook up; Qb8+ just trades into mate)"
+  },
+  {
+   "id": "back-rank-mate",
+   "fen": "6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1",
+   "moves": "1.Rb8#",
+   "expect": [
+    "best"
+   ],
+   "source": "rule: delivering mate is Best"
+  },
+  {
+   "id": "losing-sac",
+   "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+   "moves": "5.Bxf7+",
+   "not": [
+    "brilliant",
+    "great"
+   ],
+   "expect": [
+    "mistake",
+    "blunder",
+    "inaccuracy",
+    "good",
+    "miss"
+   ],
+   "source": "rule: an unsound sacrifice is never Brilliant"
+  },
+  {
+   "id": "promotion-not-brilliant",
+   "fen": "8/P5k1/8/8/8/8/6K1/1r6 w - - 0 1",
+   "moves": "1.a8=Q",
+   "not": [
+    "brilliant",
+    "great"
+   ],
+   "expect": [
+    "best",
+    "excellent",
+    "great",
+    "good",
+    "inaccuracy",
+    "mistake",
+    "blunder"
+   ],
+   "source": "rule: a queen promotion is neither a sacrifice nor a find"
+  },
+  {
+   "id": "greek-gift",
+   "fen": "rnbq1rk1/pppnbppp/4p3/3pP3/3P3P/2NB4/PPP2PP1/R1BQK1NR w KQ - 0 7",
+   "moves": "7.Bxh7+",
+   "expect": [
+    "brilliant"
+   ],
+   "source": "Greek gift Bxh7+ Kxh7 Qh5+ with h4 played (textbook pattern; engine-verified best, alternatives about +3)"
+  },
+  {
+   "id": "lichess-TIiS0",
+   "fen": "r2q1rk1/pbp2ppp/1p4n1/4P3/2B5/6Q1/PPP3PP/RNB2RK1 w - - 4 14",
+   "moves": "Nc3 Qd4+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle TIiS0 (CC0), themes: short fork equality opening",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "cc-queen-sac-mate-qxc7",
+   "fen": "5rk1/2R2qpp/1p1n4/8/3r4/6Q1/5PPP/2R3K1 b - - 0 29",
+   "moves": "29...Qxc7",
+   "expect": [
+    "brilliant"
+   ],
+   "source": "public chess.com game (api.chess.com/pub), label from the rule: the queen takes a rook and is left to Rxc7, which runs into a back-rank mate"
+  },
+  {
+   "id": "cc-deflection-bd6",
+   "fen": "2r1rk2/p2Rp1bp/1p2Qpp1/1Pq5/8/6BP/P4PP1/4R1K1 w - - 2 30",
+   "moves": "30.Bd6",
+   "expect": [
+    "brilliant",
+    "great"
+   ],
+   "source": "public chess.com game (api.chess.com/pub), label from the rule: quiet bishop offer (interference/deflection)"
+  },
+  {
+   "id": "cc-pseudo-sac-qxd4",
+   "fen": "2krr3/ppp2ppp/5n2/3q4/2PP4/P3B3/4QPPP/R4RK1 b - - 0 15",
+   "moves": "15...Qxd4",
+   "not": [
+    "brilliant"
+   ],
+   "expect": [
+    "great",
+    "best",
+    "excellent"
+   ],
+   "source": "public chess.com game (api.chess.com/pub), label from the rule: Qxd4 Bxd4? Rxe2 wins the queen straight back — a pawn grab, not a sacrifice"
+  },
+  {
+   "id": "cc-queen-trade-qxe5",
+   "fen": "1k1r2r1/1pb2p2/p3p3/Q1n1Bqpp/2P5/5NP1/PP3PP1/3RR1K1 b - - 3 21",
+   "moves": "21...Qxe5",
+   "not": [
+    "brilliant"
+   ],
+   "expect": [
+    "great",
+    "best",
+    "excellent"
+   ],
+   "source": "public chess.com game (api.chess.com/pub), label from the rule: the queen is \"offered\" but taking it gives the queen back"
+  },
+  {
+   "id": "cc-defended-tactically-nf3",
+   "fen": "r1bqkb1r/pppn1ppp/4pn2/6B1/3PN3/8/PPP2PPP/R2QKBNR w KQkq - 1 6",
+   "moves": "6.Nf3",
+   "not": [
+    "brilliant",
+    "great"
+   ],
+   "expect": [
+    "best",
+    "excellent",
+    "good",
+    "book"
+   ],
+   "source": "public chess.com game (api.chess.com/pub), label from the rule: ordinary development; Ne4 is only \"loose\" (Nxe4?? Bxd8)"
+  },
+  {
+   "id": "lichess-8QAYB",
+   "fen": "8/pp4p1/7p/5P2/3p1kP1/P2K1P2/1P5P/8 w - - 3 30",
+   "moves": "Kxd4 Kxf3",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle 8QAYB (CC0), themes: endgame short equality pawnEndgame",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-zJ1kd",
+   "fen": "r4rk1/pp2q3/2p1b2p/3nBpp1/8/1N1P2P1/PP4NP/R2Q1RK1 w - - 0 21",
+   "moves": "Na5 Qc5+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle zJ1kd (CC0), themes: middlegame equality oneMove",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-CZ9Q5",
+   "fen": "8/4r1k1/p2Rp2p/1p1nP3/6P1/8/PPB2P2/6K1 w - - 2 33",
+   "moves": "Rxa6 Nb4",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle CZ9Q5 (CC0), themes: endgame equality short fork",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-oh3qg",
+   "fen": "5rk1/3qb1pp/p1pN4/4p3/2P2r2/3Q1P2/PP1R2PP/3R2K1 b - - 0 25",
+   "moves": "Bxd6 Qxd6",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle oh3qg (CC0), themes: middlegame equality short",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-JY6Ou",
+   "fen": "3k2rr/pp2qpR1/2p2n1p/8/3P4/1B2PP2/PPP5/R5QK w - - 3 23",
+   "moves": "Rxg8+ Rxg8",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle JY6Ou (CC0), themes: middlegame oneMove equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-8t6fX",
+   "fen": "r4rk1/pp3ppp/2n2q2/3p4/2pp1B2/2P2Q1P/PPB2PP1/R3R1K1 w - - 2 16",
+   "moves": "cxd4 Nxd4",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle 8t6fX (CC0), themes: middlegame equality short fork",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-0y8GB",
+   "fen": "r4rk1/pppbq1pp/8/n2P1p2/5B2/1N1P3P/PPP3B1/R4QK1 w - - 1 23",
+   "moves": "Nxa5 Qc5+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle 0y8GB (CC0), themes: middlegame short fork equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-WeH9v",
+   "fen": "2r5/2P5/2Rbk2p/2B1p1p1/pp3p2/7P/1P4P1/6K1 b - - 4 42",
+   "moves": "Rxc7 Rxd6+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle WeH9v (CC0), themes: endgame oneMove equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-VOS3u",
+   "fen": "1r3rk1/1p3p1p/p2pp1n1/2p1bbp1/5PPq/P1NP3P/BPP4K/R1BQ1R2 b - - 0 19",
+   "moves": "Bxg4 Qxg4",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle VOS3u (CC0), themes: middlegame equality short",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-Zzynx",
+   "fen": "6k1/8/2Rb2p1/7p/2P5/p5PP/P3r3/6K1 b - - 3 49",
+   "moves": "Bxg3 Rxg6+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle Zzynx (CC0), themes: endgame short fork equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-QWwwS",
+   "fen": "8/4b3/8/4N1p1/1p4P1/1K2k3/8/8 b - - 5 57",
+   "moves": "Kf4 Ng6+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle QWwwS (CC0), themes: endgame short fork equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-TnErP",
+   "fen": "8/8/8/6kp/8/5KP1/8/8 w - - 0 56",
+   "moves": "Ke4 Kg4",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle TnErP (CC0), themes: endgame crushing long pawnEndgame defensiveMove",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-SqoUH",
+   "fen": "8/1p4k1/1P1p1p2/3P1PpK/1P6/8/8/8 w - - 1 52",
+   "moves": "b5 Kh7",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle SqoUH (CC0), themes: endgame zugzwang crushing long pawnEndgame defensiveMove",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-TWSNG",
+   "fen": "r1b1k2r/ppq2p2/2pbpn2/4P1p1/8/3B2p1/PPPNQP1P/R1B1R1K1 b kq - 0 13",
+   "moves": "gxh2+ Kh1",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle TWSNG (CC0), themes: long defensiveMove advantage opening",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-S8cmj",
+   "fen": "5rk1/1b2np1p/p1n1p1pQ/6N1/1p6/7P/P4PPK/3q4 b - - 2 28",
+   "moves": "Qd6+ g3",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle S8cmj (CC0), themes: veryLong middlegame mateIn4 defensiveMove",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-eVP3Q",
+   "fen": "8/8/8/1p2k1K1/5p1P/8/P7/8 w - - 0 44",
+   "moves": "Kg4 Ke4",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle eVP3Q (CC0), themes: veryLong endgame advancedPawn crushing pawnEndgame defensiveMove",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-6IQr0",
+   "fen": "3r1rk1/p4pbp/1p2q1p1/2p3N1/6P1/4P2Q/PP3PPK/R6R b - - 2 23",
+   "moves": "Qe5+ f4",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle 6IQr0 (CC0), themes: advantage short defensiveMove middlegame",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-e8kWf",
+   "fen": "8/8/p3pP2/4Pk2/8/7P/5BK1/3r4 b - - 1 48",
+   "moves": "Kxe5 f7",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle e8kWf (CC0), themes: endgame advancedPawn short crushing defensiveMove",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-tRBpm",
+   "fen": "r5r1/p2kn2Q/b1p2p2/3p4/1q1P4/1P3N2/P4PPP/2RK3R b - - 3 18",
+   "moves": "Rxg2 Qh3+",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle tRBpm (CC0), themes: middlegame advantage fork long defensiveMove",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-Ax82A",
+   "fen": "8/8/k3P1p1/3K4/2p5/2B5/8/6r1 b - - 2 50",
+   "moves": "Rg2 e7",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle Ax82A (CC0), themes: endgame advancedPawn crushing quietMove long promotion",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-Gglvg",
+   "fen": "8/2p5/P7/2P5/1P4k1/8/5K2/7b b - - 0 64",
+   "moves": "Kf5 b5",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle Gglvg (CC0), themes: endgame crushing quietMove long bishopEndgame",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-Wa9FP",
+   "fen": "8/8/8/5K1p/8/6kP/8/8 w - - 4 63",
+   "moves": "Kg5 h4",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle Wa9FP (CC0), themes: endgame crushing quietMove long pawnEndgame",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-1BTHP",
+   "fen": "8/8/4k3/1p5p/1P1P2p1/3K4/6P1/8 w - - 0 42",
+   "moves": "Ke4 h4",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle 1BTHP (CC0), themes: endgame crushing quietMove long pawnEndgame",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-5Dpek",
+   "fen": "4qrk1/2p5/rp1b1p1R/p2PpP2/6P1/1Q6/PP5P/R5K1 b - - 0 22",
+   "moves": "Rf7 Qh3",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle 5Dpek (CC0), themes: exposedKing middlegame advantage skewer quietMove long kingsideAttack",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-BQgHb",
+   "fen": "r5kn/pp3p1p/5p1Q/q2b3P/2p4N/5P2/PP2n1P1/1K1R4 b - - 4 25",
+   "moves": "Re8 Nf5",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle BQgHb (CC0), themes: quietMove long crushing middlegame",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-1brAE",
+   "fen": "2k5/8/1Pp1p3/2PpKp1p/5P1P/6P1/8/8 w - - 2 39",
+   "moves": "Kxe6 d4",
+   "expect": [
+    "great",
+    "brilliant"
+   ],
+   "source": "lichess puzzle 1brAE (CC0), themes: endgame short crushing quietMove pawnEndgame",
+   "note": "only non-capture move that keeps the win after the opponent's error (chess.com: Great)"
+  },
+  {
+   "id": "lichess-8Ywmu",
+   "fen": "4q1k1/Q7/pp4r1/8/2P1pr2/7R/PP4PP/6K1 b - - 3 34",
+   "moves": "e3 Qh7+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle 8Ywmu (CC0), themes: exposedKing veryLong endgame advantage fork",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-ckxFf",
+   "fen": "r1b2rk1/ppp2ppp/4p3/3pn1q1/8/2P1P3/PPBN1PPP/R2Q1RK1 b - - 3 12",
+   "moves": "h5 f4",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle ckxFf (CC0), themes: middlegame fork advantage short",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-QDC2P",
+   "fen": "r1b1k2r/p4pb1/2pR2p1/q3p2p/4P3/2N1Q3/PPP1BPPP/2K4R w kq - 0 14",
+   "moves": "Rxc6 Bh6",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle QDC2P (CC0), themes: pin short advantage middlegame",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-5BtOc",
+   "fen": "1q4k1/4Qp1p/ppb3p1/8/3b4/1P1N1P1P/P5P1/1B5K b - - 5 31",
+   "moves": "Qb7 Qd8+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle 5BtOc (CC0), themes: endgame short advantage fork",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-oeTGu",
+   "fen": "3r1rk1/p3pp1p/q5p1/2p1B2P/4pP2/1P2P3/P1P3Q1/1R2K3 b - - 4 27",
+   "moves": "Qxa2 Ra1",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle oeTGu (CC0), themes: endgame short advantage trappedPiece pin",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-s7FnS",
+   "fen": "3q1r1r/5pk1/p1p3p1/2P1R3/1P4N1/P4Q1P/5PP1/6K1 w - - 1 41",
+   "moves": "Qxc6 Qd1+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle s7FnS (CC0), themes: endgame short advantage pin",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-DQsWC",
+   "fen": "r1b1k1nr/pp2ppbp/1q1p2p1/8/3PP3/4B3/PPQ2PPP/RN2KB1R b KQkq - 0 9",
+   "moves": "Bxd4 Qa4+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle DQsWC (CC0), themes: opening long advantage",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-cCsBd",
+   "fen": "5r2/1Q1R1ppk/6qp/4P1r1/8/1B5P/P4PP1/4R1K1 w - - 1 32",
+   "moves": "Qc7 Rxg2+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle cCsBd (CC0), themes: advantage long middlegame",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-zGZwo",
+   "fen": "4Q3/kp6/p2q1pp1/3B1n1p/3P4/2P3P1/PP4KP/8 w - - 3 33",
+   "moves": "Qe6 Qxd5+",
+   "expect": [
+    "great",
+    "best",
+    "brilliant"
+   ],
+   "source": "lichess puzzle zGZwo (CC0), themes: endgame advantage attraction fork long sacrifice",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-TUo50",
+   "fen": "r5k1/4Qp1p/6pB/p7/2r5/2q4P/P4PP1/2R3K1 b - - 1 24",
+   "moves": "Rc7 Qxc7",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle TUo50 (CC0), themes: xRayAttack short advantage endgame",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-e0Upz",
+   "fen": "1r3rk1/1N1b1pp1/p6p/3Q4/P4q2/7P/5PP1/1R2R1K1 b - - 0 27",
+   "moves": "Bxa4 Re4",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle e0Upz (CC0), themes: middlegame interference advantage short",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-6DefC",
+   "fen": "3r2k1/p2r1ppp/n1pB4/2P1pn2/4N1P1/2P5/P3K3/1R1R4 b - - 0 23",
+   "moves": "Ne7 Bxe7",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle 6DefC (CC0), themes: middlegame advantage long",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-jvwO3",
+   "fen": "7r/pp1kp1bp/6p1/4P3/1B2n3/5N2/P4PPP/2R3K1 b - - 0 21",
+   "moves": "Rc8 e6+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle jvwO3 (CC0), themes: deflection endgame advantage long",
+   "note": "only move that turns an equal position into a winning one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-PqIhm",
+   "fen": "r1bqkb1r/1pp1pppp/p1np4/1B1PP3/1n6/4BN2/PPP2PPP/RN1QK2R w KQkq - 0 9",
+   "moves": "dxc6 axb5",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle PqIhm (CC0), themes: opening hangingPiece equality short",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-C7nk5",
+   "fen": "2r2r1k/R3R1p1/7p/p2Bn3/8/8/8/6K1 b - - 4 40",
+   "moves": "Nc6 Bxc6",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle C7nk5 (CC0), themes: endgame equality short master",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-elBYs",
+   "fen": "8/p4r2/2R5/B6k/2P3p1/6p1/P4P2/5K2 w - - 2 43",
+   "moves": "Be1 gxf2",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle elBYs (CC0), themes: endgame advancedPawn short equality pin",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-5PgcG",
+   "fen": "r5k1/p2q1ppp/1p6/2p1r3/4PNb1/1P1PR1Q1/1PP2PP1/R5K1 w - - 9 29",
+   "moves": "Qh4 g5",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle 5PgcG (CC0), themes: middlegame fork equality short",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-zcpC6",
+   "fen": "r3r1k1/pp3ppp/4q3/2Pp4/1P1B4/4N3/P3QPPP/1R4K1 w - - 3 24",
+   "moves": "Qg4 Qxg4",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle zcpC6 (CC0), themes: middlegame clearance short equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-Ts2Nx",
+   "fen": "2rq1rk1/p5pB/1p2R3/2bp4/5Bn1/1Q6/PP3PPP/R5K1 b - - 0 19",
+   "moves": "Kxh7 Qh3+",
+   "expect": [
+    "great"
+   ],
+   "source": "lichess puzzle Ts2Nx (CC0), themes: middlegame short fork equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-JXLvf",
+   "fen": "4rrk1/2p3pp/1b1p4/p2P4/4NPnN/6P1/PP3PKP/R1B2R2 w - - 2 27",
+   "moves": "Kf3 Nxh2+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle JXLvf (CC0), themes: middlegame short fork equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-9mrWG",
+   "fen": "r2qk2r/pp1bpp1p/3p2p1/P1p1b3/2PnP3/3PBN1P/R3BPP1/1N1Q1RK1 w kq - 1 13",
+   "moves": "Nc3 Nxf3+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle 9mrWG (CC0), themes: middlegame short equality discoveredAttack",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-OTENe",
+   "fen": "1rr3k1/p1q2ppp/4pn2/3p4/2bN4/P1P2P2/1PB2RPP/2RQ2K1 b - - 0 20",
+   "moves": "Rxb2 Bxh7+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle OTENe (CC0), themes: middlegame short equality discoveredAttack",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-eZ7pI",
+   "fen": "4r2r/pbq3k1/1pp2p1p/8/1P1PBn2/P6P/3Q1PP1/2R1R2K b - - 1 28",
+   "moves": "c5 Bxb7",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle eZ7pI (CC0), themes: middlegame equality short",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-jxleP",
+   "fen": "r3bQ1N/1pk5/p2R1p1p/2q1n3/4P2P/6P1/PPP3P1/5R1K w - - 1 27",
+   "moves": "Rd7+ Nxd7",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle jxleP (CC0), themes: middlegame hangingPiece short equality",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-tuXH5",
+   "fen": "4r1k1/4q1p1/p6p/Pp1Pbp2/3P1pQP/2P5/6P1/4RRK1 w - - 0 27",
+   "moves": "Qe2 Bxd4+",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle tuXH5 (CC0), themes: endgame long equality kingsideAttack discoveredAttack",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  },
+  {
+   "id": "lichess-PCVH4",
+   "fen": "4rrk1/1p4bp/p2pN1p1/2pPnn2/P1P1Q2q/2N5/1P4PP/R1B2RK1 b - - 5 18",
+   "moves": "Qxe4 Nxe4",
+   "expect": [
+    "great",
+    "best"
+   ],
+   "source": "lichess puzzle PCVH4 (CC0), themes: middlegame equality short",
+   "note": "only move that turns a losing position into an equal one (chess.com: Great)"
+  }
+ ]
+}

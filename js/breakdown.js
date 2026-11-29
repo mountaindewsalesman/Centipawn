@@ -424,7 +424,7 @@ export function moveBreakdown(game, a, k, opts = {}) {
       const rule = {
         miss: `It counts as a Miss rather than a mistake or blunder: there was a real chance to win (${bw}% with ${r.bestSan}) — after an opponent's error, a forced mate or a clean material win — and ${m.san} let it go while ${me.subj} still ${have(me)} a playable position.`,
         great: `It counts as Great: it is the only move that keeps the position${second ? ` — the next best, ${sanLine(m.before, [second.pv[0]], 1)[0]}, scores ${W(second.eval, color)}% instead of ${bw}%` : ''} — and it isn't a simple recapture or a free piece${opts.style === 'human' ? ', nor a move strong players play automatically' : opts.style === 'relative' ? ', nor a move most players at this rating play anyway' : ''}.`,
-        brilliant: `It counts as Brilliant: it sacrifices material and is still the best (or practically equal to the best) move, in a position that wasn't already completely winning.`,
+        brilliant: `It counts as Brilliant: it really sacrifices material (it isn't simply won back if taken) and is still the best (or practically equal to the best) move, and the next best move wasn't already completely winning.`,
       }[r.cls];
       if (rule) items.push(rule);
       const mateVs = (e) => e && e.mate !== undefined && e.mate !== 0 && (e.mate > 0) !== (color === 'w');
