@@ -10,10 +10,10 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 3 | Practice: only generate puzzles a human can solve (short, forcing, one clear answer) | C (sonnet) | ☑ | New `js/puzzlefilter.js`: ≤3 player moves, a ≥15% win-chance gap to the 2nd-best move, forced replies, no already-decided positions. Results cached. To do: Spot-the-threat and Only-move puzzles don't use the new filter yet. |
 | 4 | Move classification parity with chess.com (brilliant / great / best, etc.) | D (opus) | ◐ | The public chess.com API only gives accuracies, not per-move labels. We calibrate against chess.com's published rules plus accuracy figures. |
 | 5 | New **Puzzles & Board Vision** tab (lichess open puzzle DB + blindfold/"reconstruct the board" drills) | E (sonnet) | ☑ | New **Puzzles** tab with 3 modes. **Puzzles:** 6,000 lichess puzzles (0.66 MB) rated 600–2600, rating band and theme filters, local rating and streak, hint, solution. **Board Vision:** 4–16+ ply lines played in your head, then rebuild the board or answer questions; scored square by square with a diff. **Drills:** square colours, knight routes. Rebuild the data with `tools/build-puzzles.mjs`. |
-| 6 | Packaging: static GitHub Pages site (no Python), data in browser storage, import/export save file (migrates the old `~/.chess-analyzer` data); fix chess.com import for fresh installs | F (sonnet) | ◐ | |
+| 6 | Packaging: static GitHub Pages site (no Python), data in browser storage, import/export save file (migrates the old `~/.chess-analyzer` data); fix chess.com import for fresh installs | F (sonnet) | ☑ | Static site; the Python launchers are removed. `js/backup.js` exports/imports a save file and also takes the old `~/.chess-analyzer` data as a zip or folder. Pages workflow added. chess.com: fetches directly with a retry on rate limits, clear error messages, profile links accepted. file:// opens show a warning. |
 | 7 | Answer: where does the save data live? | me | ☑ | See below |
-| 9 | Rebrand to **Centipawn**: round dark-blue pawn logo (`assets/logo.svg`) used for the header and favicon, deeper blue accent, renamed in the UI | me | ◐ | UI done. README follows once #6 merges. **You:** rename the repo on GitHub (Settings → General). |
-| 8 | Merge agent branches, test, push | me | ◐ | A, B, C, E merged; browser test running |
+| 9 | Rebrand to **Centipawn**: round dark-blue pawn logo (`assets/logo.svg`) used for the header and favicon, deeper blue accent, renamed in the UI | me | ◐ | UI done. README updated. **You:** rename the repo on GitHub (Settings → General). |
+| 8 | Merge agent branches, test, push | me | ◐ | A, B, C, E, F merged; full test on a GitHub-Pages-style subpath running |
 
 ## Where your data lives (answer to #7)
 
@@ -33,3 +33,4 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 - B done: Scout/Insights decluttered (merged)
 - C done: practice puzzle filter (merged)
 - E done: Puzzles & Board Vision tab (merged, screenshots checked)
+- F done: static site + save files (merged)
