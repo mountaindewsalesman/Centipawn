@@ -15,6 +15,7 @@ import { detectOllama } from './llm.js';
 import { rescoreStale } from './rescore.js';
 import { initBackup, exportSave, pickSaveFile, pickSaveFolder } from './backup.js';
 import { userColorIn, setRelay } from './games.js';
+import { openRelayGuide } from './relayguide.js';
 
 async function boot() {
   if (location.protocol === 'file:') {
@@ -218,6 +219,7 @@ function initSettings() {
     dlg.showModal();
   });
   $('#setExport').addEventListener('click', exportSave);
+  $('#setRelayGuide').addEventListener('click', () => { openRelayGuide({ onSaved: () => { $('#setRelay').value = S.settings.relayUrl; } }); });
   $('#setImport').addEventListener('click', pickSaveFile);
   $('#setImportDir').addEventListener('click', pickSaveFolder);
   $('#saveSettings').addEventListener('click', () => {

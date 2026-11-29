@@ -49,3 +49,10 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 11 | Puzzles: a wrong move should play, show as wrong, then undo | G (haiku) | ☑ | Plays the move with sound and a red ✕ badge plus "Not the move: try again", then animates back after 0.8 s. Rating and streak logic are unchanged. |
 | 12 | Board Vision redesign (clean, step-by-step flow, no layout jumps) | H (sonnet) | ☑ | Steps: Memorize → Calculate → Answer → Result, with a fixed layout. Pieces placed by clicking. Result shows ghost pieces for missing, red outlines for wrong, and lets you replay the line. Phone layout fixed. |
 | 13 | chess.com relay for filtered networks | me | ☑ | `tools/chess-relay.gs`: a Google Apps Script under your own account, limited to chess.com/lichess. Set it in ⚙ Settings; used only after a direct request fails. Tested with a stand-in relay. **You:** deploy it (README → "chess.com import on filtered networks"). |
+
+## Round 3
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 14 | Board Vision: no arrow drawing | ☑ | Right-click arrows only in Puzzles mode; drawings cleared when switching modes |
+| 15 | A visible way out of a round | ☑ | **✕ Quit** button in Board Vision (Esc works too) and in Drills; replaces the faint "Setup" / "All drills" text links |
+| 16 | In-app relay setup guide when chess.com is rerouted | ☑ | Opens automatically the first time Fetch games fails. Step-by-step dialog: Copy script, link to script.google.com, deploy settings, URL box, **Save & try again**. Also in ⚙ Settings → chess.com relay → *Step-by-step setup guide* |
