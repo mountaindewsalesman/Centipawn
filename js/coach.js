@@ -867,8 +867,8 @@ export function explainMove(ctx) {
   const forHuman = rel ? 'at this level' : 'for a human';
 
   const diffText = difficulty();
-  let diffShown = false; // (then the line notes don't repeat it)
-  const diffOnce = () => { diffShown = !!diffText; return diffText; };
+  let diffShown = false; // (then the line notes don't repeat it; shown in the Explorer tab, not the text)
+  const useDiff = () => { diffShown = !!diffText; };
   const label = { inaccuracy: 'an inaccuracy', mistake: 'a mistake', blunder: 'a blunder', miss: 'a miss' }[cls];
   const fineAs = { excellent: 'an excellent move', good: 'a good move', best: 'the best move' }[cls];
 
@@ -935,7 +935,7 @@ export function explainMove(ctx) {
         out.push(`${san} is a decent move, but there was something better.`);
         out.push(...goodStuff().slice(0, 1));
         out.push(whyBest());
-        if (hard) out.push(diffOnce());
+        if (hard) useDiff();
         break;
       case 'miss': {
         const err = prev && (ctx.prevCls === 'mistake' || ctx.prevCls === 'blunder') ? `${op.poss} ${ctx.prevCls}, ${lineRef(prev.before, [prev.uci], numberedLine(prev.before, [prev.san]))}` : '';
@@ -944,7 +944,7 @@ export function explainMove(ctx) {
         out.push(`Instead the evaluation goes from ${formatEval(BB.e)} to ${formatEval(qEval)}.`);
         const own = winFor(BB.e, color) - ctx.playedWin >= 10 ? problem(true, RR, true) : null;
         if (own && /^(This leaves|This ignores|This allows a forced mate)| wins? /.test(own)) out.push(own);
-        out.push(diffOnce());
+        useDiff();
         break;
       }
       case 'inaccuracy':
@@ -961,7 +961,7 @@ export function explainMove(ctx) {
           if (ctx.bestWin < 15) out.push(`(${me.Subj} ${me.subj === 'you' ? 'were' : 'was'} already lost, so it costs less than it looks.)`);
           else if (ctx.playedWin > 85) out.push(`(${me.Subj} ${me.subj === 'you' ? 'are' : 'is'} still winning after it, so it costs less than it looks.)`);
         }
-        out.push(diffOnce());
+        useDiff();
         break;
       }
     }
@@ -994,6 +994,7 @@ export function explainMove(ctx) {
 
   return {
     text: out.filter(Boolean).join(' '),
+    difficulty: diffShown ? diffText : '',
     tags: themeTags(),
     bestSan,
     bestLine: EB.sans,

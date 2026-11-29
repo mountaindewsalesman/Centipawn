@@ -430,7 +430,7 @@ function gamePgn() {
   const white = G.me === 'w' ? you : bot, black = G.me === 'w' ? bot : you;
   const d = new Date(G.startedAt);
   c.setHeader('Event', `Game vs ${bot}`);
-  c.setHeader('Site', 'Chess Analyzer');
+  c.setHeader('Site', 'Centipawn');
   c.setHeader('Date', `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`);
   c.setHeader('White', white);
   c.setHeader('Black', black);

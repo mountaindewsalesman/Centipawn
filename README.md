@@ -1,27 +1,38 @@
-# Chess Analyzer
+# Centipawn
 
 A free, private, chess.com-style **Game Review** that runs entirely on your own computer.
 No accounts, no API keys, no uploads — Stockfish 19 runs locally in your browser.
 
 ## Start it
 
-| System  | How |
-|---------|-----|
-| macOS   | Double-click **`start.command`** (first time: right-click → Open, because it's downloaded) |
-| Windows | Double-click **`start.bat`** |
-| Linux   | Run `./start.sh` |
+**Open https://mountaindewsalesman.github.io/centipawn/** — nothing to install. Stockfish runs in your browser
+and your library is stored in that browser (IndexedDB).
 
-Your browser opens `http://localhost:8765`. Keep the little terminal window open while you use it.
-The only requirement is Python 3 (built into Linux; on macOS run `xcode-select --install` once if asked; on
-Windows get it from python.org and tick "Add python.exe to PATH").
+### Publishing the site (repo owner, once)
+
+1. Push to `main`. The workflow in `.github/workflows/pages.yml` deploys the repo root.
+2. On GitHub: **Settings → Pages → Source: GitHub Actions**.
+3. After the first run the site is live at `https://<user>.github.io/centipawn/`.
+
+### Run it locally
+
+```
+python3 -m http.server
+```
+
+then open <http://localhost:8000>. Opening `index.html` straight from the file system does not work (browsers block
+ES modules and workers on `file://`); the app tells you so.
+
+### Moving data from the old launcher version
+
+Older versions kept a copy of your library in `~/.chess-analyzer`. Zip that folder (it contains `games/` and `kv/`),
+open the site, then **Settings → Your data → Import save file** and pick the zip (or **Import folder…** and pick the
+folder itself). Choose Merge or Replace.
 
 ## Share it with friends
 
-Zip this folder (~3.5 MB) and send it. They unzip and double-click the start script — that's it.
-Each person's games and analyses are stored in their own browser.
-
-You can also put the folder on any static host (e.g. GitHub Pages) and just send the link.
-On a static host the chess.com/lichess import talks to those sites directly from the browser.
+Send them the link. Each person's games and analyses live in their own browser; use **Export save file** to move or
+back them up.
 
 ## What it does
 
@@ -204,7 +215,7 @@ missed tactics… — per 10 games, next to your opponents' rate, each with a *P
 - *Save PGN*: annotated PGN with `[%eval]`, `[%clk]`, classification symbols, coach comments and better lines —
   opens in any chess program (and imports back here).
 - *Save analysis*: JSON with the full engine analysis.
-- *Back up library* / *Restore backup*: everything in one JSON file.
+- *Export save file* / *Import save file*: everything in one JSON file.
 
 **Settings** (gear icon): your own usernames (optional — only used to say "you" in game reviews), analysis depth, engine threads,
 board colours, move sounds (put your own `move` / `capture` files in `assets/sounds/`), auto-analysis.
@@ -227,22 +238,28 @@ for names you enter yourself in Settings.
 
 ## Where your data lives
 
-Your games, analyses, settings and practice results are kept in two places:
+Games, analyses, settings and practice results are stored **only in your browser** (IndexedDB, per site address).
+The app asks the browser to keep it persistent, but clearing site data, a different browser or another address
+(e.g. `localhost` vs the hosted site) means an empty library. So:
 
-1. **Your browser** (IndexedDB — not cookies), for speed.
-2. **A folder on your computer: `~/.chess-analyzer`** (in your home folder), written by the launcher. When the app
-   starts it merges this copy back in, so the library survives clearing browser data, switching browsers, or
-   replacing the app folder with a newer version.
-
-The launcher only ever runs one copy on `localhost:8765`: starting it again replaces the running copy instead of
-moving to a new port (browsers keep a separate library per port, which is what made libraries "disappear" in older
-versions). If an older version left libraries on ports 8766+, the launcher reopens those ports for a few minutes at
-startup and the app merges them in automatically.
-
-**Back up library** / **Restore backup** still save and load everything as a single `.json` file.
+- **Export save file** (Games tab, or Settings → Your data) writes everything to one JSON file; a small hint shows
+  when you last did it.
+- **Import save file** reads that file, a `.zip` of an old `~/.chess-analyzer` folder, or the folder itself
+  (**Import folder…**), and merges or replaces.
 
 ## Notes on the numbers
 
+- **Labels** follow chess.com's published rules. Best/Excellent/Good/Inaccuracy/Mistake/Blunder: winning chances
+  (expected points) lost — under 2 · 2–5 · 5–10 · 10–20 · 20 or more. **Brilliant**: a real piece sacrifice (left en
+  prise or given up in an exchange, by static exchange evaluation; not a desperado, not a promotion, not a "sacrifice"
+  that is won straight back if accepted — the fork trick, Bxf7+ … Nxe4), the best or practically the best move, not
+  worse than about −0.5 after it, and the next-best move wasn't already completely winning (≈ +6). **Great**: the
+  best move when the next best loses at least 10% winning chances (it turns losing into equal, equal into winning, or
+  is the only move that keeps the advantage), not clearly losing after it, the next best not completely winning
+  anyway, and not a recapture, a free piece, a queen promotion, the mating move itself or a near-forced reply. The
+  rules live in `js/special.js`; `node tests/classify.mjs` checks them against a set of famous sacrifices, rule
+  cases and lichess puzzles (only-move positions), and `node tests/calibrate.mjs` compares accuracies with chess.com's
+  on real games from its public API (which has no per-move labels).
 - **Accuracy** uses the published lichess formula (win-probability loss per move, volatility-weighted).
   chess.com's CAPS formula is private, so expect differences of a few points either way.
 - **Estimated Elo** uses [Chesskit](https://github.com/GuillaumeSD/Chesskit)'s open-source formula: your average
@@ -262,7 +279,8 @@ vendor/maia3/               Maia-3 5M (human-like play and the human-aware revie
 vendor/chess.js             move generation / PGN parsing
 data/openings.json          opening names + book positions (built by tools/build-openings.mjs)
 data/explorer.json          opening tree: move popularity + results (built by tools/build-explorer.mjs)
-server.py, start.*          tiny local web server + launchers
+vendor/fflate.js            zip reader for importing old data
+.github/workflows/pages.yml GitHub Pages deploy
 ```
 
 ## Credits & licences
@@ -276,4 +294,7 @@ server.py, start.*          tiny local web server + launchers
 - [Maia-3](https://github.com/CSSLab/maia3) by the CSSLab, University of Toronto ([paper](https://arxiv.org/abs/2605.19091)) —
   AGPL-3.0. Weights: Maia3-5M. Inference code hand-vendored from [maia3-ts](https://github.com/dmallory42/maia3-ts)
   (AGPL-3.0-or-later) into `vendor/maia3/maia3.js` (licence in `vendor/maia3/LICENSE-AGPL-3.0.txt`).
+- Move-label rules cross-checked against the open-source Game Review reimplementations
+  [WintrChess](https://github.com/WintrCat/wintrchess) (GPL-3.0) and [Freechess](https://github.com/WintrCat/freechess)
+  (CC BY-NC-SA 4.0) — as references only, no code taken. Test positions include [lichess puzzles](https://database.lichess.org/#puzzles) (CC0).
 - Accuracy formula: [lichess](https://lichess.org/page/accuracy). Estimated-Elo formula: [Chesskit](https://github.com/GuillaumeSD/Chesskit) (AGPL-3.0).

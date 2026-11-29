@@ -235,7 +235,7 @@ export function initReview() {
       S.settings.toggles[t] = !S.settings.toggles[t];
       b.classList.toggle('on', S.settings.toggles[t]);
       saveSettings();
-      if (t === 'engine') { if (S.settings.toggles.engine) startLive(); else stopLive(); }
+      if (t === 'engine') { if (liveWanted()) startLive(); else stopLive(); }
       render();
     });
   });
@@ -552,8 +552,11 @@ function afterWrong() {
 // ---------------------------------------------------------------- live engine
 
 let liveRaf = 0;
+/** the Explorer tab always shows the engine's best moves, so the engine runs while it's open even with the toggle off */
+const explorerOpen = () => !$('#tab-explorer').classList.contains('hidden');
+const liveWanted = () => S.settings.toggles.engine || explorerOpen();
 function startLive() {
-  if (!S.settings.toggles.engine || !R.game) return;
+  if (!liveWanted() || !R.game) return;
   const fen = current().fen;
   if (R.live && R.live.fen === fen) return;
   R.live = { fen, lines: [], depth: 0, running: true };
@@ -571,9 +574,13 @@ function startLive() {
 
 function stopLive() { R.live = null; S.live && S.live.stop(); renderEngineLines(); }
 
+/** the engine's best lines: the strip pinned above the Moves list, and the same one in the Explorer tab */
 function renderEngineLines() {
-  const box = $('#engineLines');
-  const on = S.settings.toggles.engine;
+  for (const box of [$('#engineLines'), $('#explorerEngine')]) engineLinesInto(box);
+}
+
+function engineLinesInto(box) {
+  const on = box.id === 'explorerEngine' ? liveWanted() : S.settings.toggles.engine;
   box.classList.toggle('hidden', !on);
   if (!on) return;
   const L = R.live;
@@ -628,7 +635,7 @@ export function render({ animate = true } = {}) {
   $('#graph').classList.toggle('hidden', !R.game.analysis);
   $('#graph').classList.toggle('spoiler', R.think.ask != null);
   graph.setPly(R.variation ? R.variation.base : R.ply);
-  if (S.settings.toggles.engine) startLive(); else renderEngineLines();
+  if (liveWanted()) startLive(); else renderEngineLines();
   renderExplorer(c);
 }
 
@@ -645,6 +652,7 @@ function renderExplorer(c) {
   if ((R.think.ask != null && !c.inVar) || (R.retry && R.retry.state !== 'solved')) why = 'Hidden while you look for the move.';
   else if (drawReason(c.fen)) why = `The game is over: draw by ${drawReason(c.fen)}.`;
   else if (new Chess(c.fen).isCheckmate()) why = 'Checkmate — the game is over.';
+  stretchNote(why ? '' : c.rev && c.rev.difficulty);
   if (why) { box.innerHTML = `<div class="ex-empty muted">${esc(why)}</div>`; return; }
   const v = R.variation;
   const next = v ? v.moves[v.idx] : R.game.moves[R.ply];
@@ -652,6 +660,13 @@ function renderExplorer(c) {
     played: next ? next.uci : null,
     onPlay: (uci) => onBoardMove(uci.slice(0, 2), uci.slice(2, 4), uci[4]),
   });
+}
+
+/** "a stretch at this level" for the better move, next to the Explorer's best lines; nothing when there's nothing to say */
+function stretchNote(text) {
+  const el = $('#explorerStretch');
+  el.textContent = text || '';
+  el.classList.toggle('hidden', !text);
 }
 
 /** say so in the coach box when the position is a finished draw (or mate) — no more moves can be played */
@@ -1377,6 +1392,7 @@ function showTab(tab) {
   $$('#panelTabs button[data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
   for (const t of ['review', 'depth', 'explorer']) $('#tab-' + t).classList.toggle('hidden', tab !== t);
   if (tab === 'explorer' && R.game) renderExplorer(current());
+  if (R.game) { if (liveWanted()) startLive(); else if (R.live) stopLive(); }
   if (tab === 'depth' && R.game) renderDepth();
   updateFades();
 }

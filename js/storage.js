@@ -32,23 +32,23 @@ function tx(store, mode, fn) {
   }));
 }
 
-// every change is also passed to the disk mirror (see sync.js), when the launcher provides one
-let mirrorFn = null;
-export const setMirror = (fn) => { mirrorFn = fn; };
-const mirror = (op, args) => { try { if (mirrorFn) mirrorFn(op, args); } catch (e) { console.warn('disk mirror', e); } };
-
 export const Store = {
   allGames: () => tx('games', 'readonly', (s) => s.getAll()),
   getGame: (id) => tx('games', 'readonly', (s) => s.get(id)),
-  putGame: (g) => tx('games', 'readwrite', (s) => { s.put(g); }).then((r) => { mirror('put', [g]); return r; }),
-  putGames: (gs) => tx('games', 'readwrite', (s) => { for (const g of gs) s.put(g); }).then((r) => { mirror('put', gs); return r; }),
-  deleteGame: (id) => tx('games', 'readwrite', (s) => { s.delete(id); }).then((r) => { mirror('delete', [id]); return r; }),
+  putGame: (g) => tx('games', 'readwrite', (s) => { s.put(g); }),
+  putGames: (gs) => tx('games', 'readwrite', (s) => { for (const g of gs) s.put(g); }),
+  deleteGame: (id) => tx('games', 'readwrite', (s) => { s.delete(id); }),
   clearGames: () => tx('games', 'readwrite', (s) => { s.clear(); }),
   get: (k) => tx('kv', 'readonly', (s) => s.get(k)),
-  set: (k, v) => tx('kv', 'readwrite', (s) => { s.put(v, k); }).then((r) => { mirror('kv', [k, v]); return r; }),
-  /** write without mirroring to disk (used when the data just came from disk) */
-  putGamesLocal: (gs) => tx('games', 'readwrite', (s) => { for (const g of gs) s.put(g); }),
-  setLocal: (k, v) => tx('kv', 'readwrite', (s) => { s.put(v, k); }),
+  set: (k, v) => tx('kv', 'readwrite', (s) => { s.put(v, k); }),
+  /** every kv entry as { key: value } */
+  allKv: () => db().then((d) => new Promise((resolve, reject) => {
+    const out = {};
+    const req = d.transaction('kv', 'readonly').objectStore('kv').openCursor();
+    req.onsuccess = () => { const c = req.result; if (c) { out[c.key] = c.value; c.continue(); } else resolve(out); };
+    req.onerror = () => reject(req.error);
+  })),
+  clearKv: () => tx('kv', 'readwrite', (s) => { s.clear(); }),
 };
 
 // ------------------------------------------------------------------ files
@@ -110,7 +110,7 @@ export function annotatedPgn(game, { comments = true, variations = true } = {}) 
   const h = { ...game.headers };
   if (rev) {
     if (rev.summary.opening) { h.ECO = h.ECO || rev.summary.opening.eco; h.Opening = rev.summary.opening.name; }
-    h.Annotator = `Chess Analyzer — ${rev.engine}, depth ${rev.depth}`;
+    h.Annotator = `Centipawn — ${rev.engine}, depth ${rev.depth}`;
     if (rev.summary.w.accuracy != null) h.WhiteAccuracy = rev.summary.w.accuracy.toFixed(1);
     if (rev.summary.b.accuracy != null) h.BlackAccuracy = rev.summary.b.accuracy.toFixed(1);
   }
