@@ -1,5 +1,6 @@
 // Game library: importing, filtering/sorting, batch analysis, export/backup.
 import { S, $, $$, esc, toast, on, emit, colorOf, rememberName, saveSettings, fmtDate, fmtTc, accColor, TC_ICON, currentAccount, setAccount, playedBy } from './state.js';
+import { exportSave, pickSaveFile } from './backup.js';
 import { fetchChessCom, fetchLichess, fetchLichessGame, parseAnyText, resultFor } from './games.js';
 import { Store, saveFile, pickFiles, annotatedPgn } from './storage.js';
 import { enqueue, isQueued, jobState } from './jobs.js';
@@ -484,14 +485,9 @@ export function initLibrary() {
     try { await importText($('#pasteBox').value); $('#pasteBox').value = ''; } catch (e) { toast(e.message, 'err'); }
   });
   $('#fileImport').addEventListener('click', async () => importFiles(await pickFiles()));
-  $('#importLib').addEventListener('click', async () => importFiles(await pickFiles('.json')));
+  $('#importLib').addEventListener('click', pickSaveFile);
   $('#newBoard').addEventListener('click', () => { openBoard(); location.hash = '#/analysis'; });
-  $('#exportLib').addEventListener('click', async () => {
-    const games = [...S.games.values()];
-    if (!games.length) { toast('Library is empty'); return; }
-    const d = new Date().toISOString().slice(0, 10);
-    await saveFile(`chess-analyzer-backup-${d}.json`, JSON.stringify({ format: 'chess-analyzer', version: 1, exportedAt: Date.now(), games }), 'application/json');
-  });
+  $('#exportLib').addEventListener('click', exportSave);
 
   const setF = (k, v) => { S.settings.lib[k] = v; saveSettings(); renderLibrary(); };
   const syncSegs = () => $$('#view-library .seg[data-key]').forEach((seg) => {
