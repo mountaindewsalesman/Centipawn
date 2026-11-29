@@ -565,7 +565,6 @@ a.line-link b { color: inherit; }
 .rep-stats tr[data-fam] { cursor: pointer; }
 .rep-stats tr[data-fam]:hover td { background: var(--panel-2); }
 .rep-stats tr.sel td { background: var(--accent-soft); }
-table.weak td:nth-child(2), table.weak td:nth-child(3) { width: 30%; }
 .small-btn { padding: 3px 8px !important; font-size: 12px !important; }
 .mv-row.spoiler, .mv-row.spoiler ~ .mv-row { filter: blur(5px); pointer-events: none; }
 #graph.spoiler { filter: blur(6px); pointer-events: none; }
@@ -576,20 +575,10 @@ table.weak td:nth-child(2), table.weak td:nth-child(3) { width: 30%; }
 .sc-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); flex: 1; min-width: 260px; }
 .sc-status .bar { flex: 1; max-width: 220px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .sc-status .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-.sc-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.sc-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.sc-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 12px; color: var(--text-2); }
-.sc-chip b { color: var(--text); }
 .sc-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; color: var(--text-2); line-height: 1.45; }
 .sc-list b { color: var(--text); }
 .sc-list.good li::marker { color: #4ad295; }
 .sc-list.warn li::marker { color: #f0b72f; }
-.sc-hist { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; height: 110px; align-items: end; }
-.sc-hist > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; font-size: 11px; color: var(--muted); }
-.sc-hist i { display: block; width: 70%; background: #ff8f89; border-radius: 4px 4px 0 0; min-height: 2px; }
-.sc-hist b { color: var(--text); font-size: 12px; }
-.sc-games tr { cursor: pointer; }
-.sc-games tr:hover td { background: var(--panel-2); }
 .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .pz-nav { display: flex; align-items: center; gap: 6px; padding-left: 36px; }
 .pz-nav .icon-btn { min-width: 44px; }
@@ -606,27 +595,9 @@ table.weak td:nth-child(2), table.weak td:nth-child(3) { width: 30%; }
 .sq.dest::before, .sq.dest-cap::before, .src-dot, .chip-status.ok::before { border-radius: 50% !important; }
 .brand .logo { box-shadow: none; }
 
-/* scout: takeaways */
-.sc-take .ins-card { display: flex; flex-direction: column; gap: 10px; }
-.tk { border-left: 3px solid var(--line); padding: 4px 0 4px 10px; }
-.sc-take .ins-card:first-child .tk { border-left-color: #4ad295; }
-.sc-take .ins-card:last-child .tk { border-left-color: #f0b72f; }
-.tk-h { font-weight: 700; }
-.tk-n { font-size: 13px; color: var(--text-2); }
 .sc-plan { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .sc-open { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .sc-open > div { display: flex; flex-direction: column; gap: 3px; }
-.sc-details summary { cursor: pointer; list-style: none; }
-.sc-details summary::-webkit-details-marker { display: none; }
-.sc-details summary::before { content: "▸ "; color: var(--muted); }
-.sc-details[open] summary::before { content: "▾ "; }
-.sc-details[open] summary { margin-bottom: 10px; }
-.dv { font-size: 12px; font-weight: 700; padding: 1px 6px; white-space: nowrap; }
-.dv.weak { color: #5fe0a6; background: rgba(74,210,149,.12); }
-.dv.strong { color: #f5c46b; background: rgba(240,183,47,.12); }
-.dv.lean { opacity: .75; font-weight: 600; }
-.dv.same { color: var(--muted); }
-@media (max-width: 700px) { .sc-open { grid-template-columns: 1fr; } }
 .lib-stats .sel-stat { border-color: rgba(var(--accent-rgb), .6); background: var(--accent-soft); }
 
 /* games list scrolls on its own; filters, stats and the column headers stay put */
@@ -936,3 +907,14 @@ table.games.pc .opp .nm { max-width: 100px; }
 .acct-switch.hidden { display: none; }
 .linklike { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; }
 .lib-hidden { align-self: center; white-space: nowrap; }
+
+
+/* insights */
+.ins-big { font-size: 22px; font-weight: 800; margin: 0 8px; font-variant-numeric: tabular-nums; }
+.ins-weak { padding: 8px 0 8px 10px; border-left: 3px solid #ff8f89; margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+.ins-weak-h { display: flex; align-items: center; gap: 10px; }
+.ins-weak-h .small-btn { margin-left: auto; }
+.ins-exs { display: flex; gap: 8px; flex-wrap: wrap; }
+.ins-ex { font-size: 12px; padding: 2px 8px; background: var(--bg-2); border: 1px solid var(--line); color: var(--text-2); text-decoration: none; }
+.ins-ex:hover { border-color: var(--accent); color: var(--text); }
+@media (max-width: 700px) { .sc-open { grid-template-columns: 1fr; } }
