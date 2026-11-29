@@ -46,5 +46,5 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | # | Task | Agent (model) | Status | Notes |
 |---|------|---------------|--------|-------|
 | 10 | chess.com import fails on the live site | me | ☑ | Cause: a Securly-style web filter on that device/network reroutes requests to api.chess.com, and the browser rejects the reply. Not a site bug. The app now explains this and links to your chess.com archive for a manual PGN download and import. No filter bypass was built. |
-| 11 | Puzzles: a wrong move should play, show as wrong, then undo | G (haiku) | ◐ | |
+| 11 | Puzzles: a wrong move should play, show as wrong, then undo | G (haiku) | ☑ | Plays the move with sound and a red ✕ badge plus "Not the move: try again", then animates back after 0.8 s. Rating and streak logic are unchanged. |
 | 12 | Board Vision redesign (clean, step-by-step flow, no layout jumps) | H (sonnet) | ◐ | |
