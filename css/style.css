@@ -85,7 +85,8 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, Menlo, Cons
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 800; font-size: 16px; letter-spacing: -.01em; }
 .brand:hover { text-decoration: none; }
 .brand .logo { width: 32px; height: 32px; border-radius: 50%; display: block; }
-.tabs { display: flex; gap: 2px; align-items: stretch; }
+.tabs { display: flex; gap: 2px; align-items: stretch; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
 .tabs a {
   display: flex; align-items: center; gap: 8px; padding: 0 16px; color: var(--muted); font-weight: 650;
   border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .12s, background .12s;
@@ -94,14 +95,19 @@ textarea { width: 100%; resize: vertical; font-family: ui-monospace, Menlo, Cons
 .tabs a:hover { color: var(--text); text-decoration: none; background: rgba(255,255,255,.03); }
 .tabs a.on { color: var(--text); border-bottom-color: var(--accent); background: linear-gradient(to top, var(--accent-soft), transparent 70%); }
 .tabs a.on svg { opacity: 1; color: var(--accent); }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { flex-shrink: 0; }
+.tabs a { flex-shrink: 0; }
+.topbar-right > * { flex-shrink: 0; }
+.topbar-right > .job-status { flex: 0 1 420px; min-width: 60px; }
+@media (max-width: 1500px) { .chip-status { display: none; } }
 .topbar .icon-btn { align-self: center; }
 .chip-status { font-size: 12px; color: var(--text-2); background: var(--panel-2); padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
 .chip-status.ok::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ad295; margin-right: 6px; vertical-align: 1px; }
 .job-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); max-width: 420px; }
-.job-status .bar { width: 120px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.job-status .bar { flex-shrink: 0; width: 120px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
 .job-status .bar > i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
-.job-status .txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job-status .txt { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .job-status button { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; }
 .job-status button:hover { color: var(--danger); }
 
@@ -958,3 +964,12 @@ table.games.pc .opp .nm { max-width: 100px; }
 .pzl-diff .dot.blue { background: #3b8fe2; } .pzl-diff .dot.red { background: #e2493b; } .pzl-diff .dot.amber { background: #f1a124; }
 .pzl-drills { display: flex; flex-direction: column; gap: 8px; }
 .pzl-drills .btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; }
+
+/* keep all nav tabs visible on narrower laptop screens */
+@media (max-width: 1320px) {
+  .topbar { gap: 16px; }
+  .tabs a { padding-left: 10px; padding-right: 10px; }
+  .tabs a svg { display: none; }
+}
+@media (min-width: 900px) { .tabs { flex-shrink: 0; } }
+@media (max-width: 1320px) { .job-status .bar { width: 60px; } }
