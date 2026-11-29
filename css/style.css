@@ -973,3 +973,9 @@ table.games.pc .opp .nm { max-width: 100px; }
 }
 @media (min-width: 900px) { .tabs { flex-shrink: 0; } }
 @media (max-width: 1320px) { .job-status .bar { width: 60px; } }
+
+/* chess.com API unreachable (web filter etc.): manual PGN route */
+.cc-fallback { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left: 3px solid #e0a030; border-radius: 8px; background: var(--panel-2); color: var(--text-2); line-height: 1.5; }
+.cc-fallback b { color: var(--text); }
+.cc-fallback ol { margin: 6px 0 0; padding-left: 20px; }
+.cc-fallback li { margin: 2px 0; }

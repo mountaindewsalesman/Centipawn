@@ -159,9 +159,9 @@ export async function apiFetch(url, opts = {}) {
     }
   }
   const timedOut = lastErr && lastErr.name === 'AbortError';
-  throw new Error(timedOut
+  throw Object.assign(new Error(timedOut
     ? `${host} took too long to answer. Try again in a moment.`
-    : `Could not reach ${host}. Check your internet connection; a VPN, firewall, or ad/privacy blocker extension may be blocking the request.`);
+    : `Could not reach ${host}. Check your internet connection; a VPN, firewall, school/work web filter, or ad/privacy blocker extension may be blocking the request.`), { network: true, host });
 }
 
 // ---------------------------------------------------------------- chess.com
