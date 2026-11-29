@@ -571,8 +571,12 @@ function startLive() {
 
 function stopLive() { R.live = null; S.live && S.live.stop(); renderEngineLines(); }
 
+/** the engine's best lines: the strip pinned above the Moves list, and the same one in the Explorer tab */
 function renderEngineLines() {
-  const box = $('#engineLines');
+  for (const box of [$('#engineLines'), $('#explorerEngine')]) engineLinesInto(box);
+}
+
+function engineLinesInto(box) {
   const on = S.settings.toggles.engine;
   box.classList.toggle('hidden', !on);
   if (!on) return;
@@ -645,6 +649,7 @@ function renderExplorer(c) {
   if ((R.think.ask != null && !c.inVar) || (R.retry && R.retry.state !== 'solved')) why = 'Hidden while you look for the move.';
   else if (drawReason(c.fen)) why = `The game is over: draw by ${drawReason(c.fen)}.`;
   else if (new Chess(c.fen).isCheckmate()) why = 'Checkmate — the game is over.';
+  stretchNote(why ? '' : c.rev && c.rev.difficulty);
   if (why) { box.innerHTML = `<div class="ex-empty muted">${esc(why)}</div>`; return; }
   const v = R.variation;
   const next = v ? v.moves[v.idx] : R.game.moves[R.ply];
@@ -652,6 +657,13 @@ function renderExplorer(c) {
     played: next ? next.uci : null,
     onPlay: (uci) => onBoardMove(uci.slice(0, 2), uci.slice(2, 4), uci[4]),
   });
+}
+
+/** "a stretch at this level" for the better move, next to the Explorer's best lines; nothing when there's nothing to say */
+function stretchNote(text) {
+  const el = $('#explorerStretch');
+  el.textContent = text || '';
+  el.classList.toggle('hidden', !text);
 }
 
 /** say so in the coach box when the position is a finished draw (or mate) — no more moves can be played */

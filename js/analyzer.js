@@ -194,6 +194,7 @@ export function buildReview(game, positions, depth, { offset = 0, noSpoiler = fa
     rec.replyLine = ex.replyLine;
     rec.threat = ex.threat;
     rec.tags = ex.tags;
+    if (ex.difficulty) rec.difficulty = ex.difficulty;
     if (ex.lines && ex.lines.length) rec.lines = ex.lines;
     // moves made with under 10% of the starting clock
     const base = +((game.timeControl || '').split('+')[0]) || 0;
