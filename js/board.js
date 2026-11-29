@@ -308,6 +308,7 @@ export class Board {
       const sq = this._sqAt(e.clientX, e.clientY);
       if (!sq) return;
       if (e.button === 2) {
+        if (this.canDraw && !this.canDraw()) return; // e.g. Board Vision: right-click means something else there
         this._drawing = { from: sq, to: sq, color: this._userColor(e) };
         return;
       }

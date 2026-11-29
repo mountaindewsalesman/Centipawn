@@ -164,19 +164,13 @@
           <div class="controls">
             <button class="icon-btn" data-nav="start" title="Start (↑)">⏮</button>
             <button class="icon-btn" data-nav="prev" title="Previous (←)">◀</button>
-            <button class="icon-btn" data-nav="play" title="Auto-play (space)" id="playBtn">▶︎▶︎</button>
+            <button class="icon-btn" data-nav="play" title="Auto-play" id="playBtn">▶︎▶︎</button>
             <button class="icon-btn" data-nav="next" title="Next (→)">▶</button>
             <button class="icon-btn" data-nav="end" title="End (↓)">⏭</button>
             <span class="spacer"></span>
             <button class="icon-btn" data-nav="flip" title="Flip board (F)">⇅</button>
           </div>
           <div class="toggles" id="toggles">
-            <button data-t="best" title="Green arrow: the better move when a move was not best">Best move</button>
-            <button data-t="threat" title="Red arrows: the refutation of a bad move and attacks on hanging pieces">Threats</button>
-            <button data-t="hanging" title="Red ring: pieces that can be won right now">Hanging</button>
-            <button data-t="pins" title="Purple line: pinned pieces">Pins</button>
-            <button data-t="loose" title="Yellow dot: undefended pieces">Undefended</button>
-            <button data-t="attacked" title="Orange ring: pieces attacked by a cheaper piece">Attacked</button>
             <button data-t="engine" title="Live Stockfish lines for the position on the board">Engine</button>
           </div>
         </div>
@@ -435,6 +429,7 @@
         <legend>chess.com relay (only for filtered networks)</legend>
         <p class="muted small">If <b>Fetch games</b> says it couldn't reach chess.com on this device (a school or work web filter can cause this), set up your own free relay with Google Apps Script (<a href="https://github.com/mountaindewsalesman/centipawn/blob/main/tools/chess-relay.gs" target="_blank" rel="noopener">script and 3-step setup ↗</a>) and paste its web app URL here. It's only used when the direct request fails.</p>
         <label>Relay URL <input id="setRelay" type="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" autocomplete="off"></label>
+        <div class="row"><button type="button" class="btn small-btn" id="setRelayGuide">Step-by-step setup guide</button></div>
       </fieldset>
       <fieldset>
         <legend>AI explanations (optional)</legend>

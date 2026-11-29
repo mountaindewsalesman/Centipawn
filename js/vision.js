@@ -97,6 +97,12 @@ export function initVision(c) {
     if (b) setTool(tool === b.dataset.pc ? null : b.dataset.pc);
   });
   c.body.addEventListener('click', onBodyClick);
+  // Esc leaves a Board Vision round (back to the setup), when this view is showing
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !R || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (!c.body.offsetParent || !c.body.querySelector('.vz-quit')) return;
+    R = null; setTool(null, true); renderVision();
+  });
   c.body.addEventListener('change', onBodyChange);
   c.body.addEventListener('toggle', (e) => { if (e.target.classList.contains('vz-opts')) optsOpen = e.target.open; }, true);
 }
@@ -397,7 +403,7 @@ function frame({ head = '', main = '', foot = '', cls = '' }) {
 
 function stepsHead() {
   const cur = R.phase === 'memorize' ? 0 : R.phase === 'calculate' ? 1 : R.phase === 'result' ? 3 : 2;
-  return `<div class="vz-head"><ol class="vz-steps">${STEPS.map((s, i) => `<li class="${i < cur ? 'done' : i === cur ? 'cur' : ''}"><i>${i < cur ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol><button class="vz-link" data-va="setup" title="Back to setup (abandons this round)">Setup</button></div>`;
+  return `<div class="vz-head"><ol class="vz-steps">${STEPS.map((s, i) => `<li class="${i < cur ? 'done' : i === cur ? 'cur' : ''}"><i>${i < cur ? '✓' : i + 1}</i><span>${s}</span></li>`).join('')}</ol><button class="btn ghost small-btn vz-quit" data-va="setup" title="Leave this round and go back to the setup (Esc)">✕ Quit</button></div>`;
 }
 
 const statsLine = () => (V.rounds ? `<div class="vz-stats">${V.rounds} round${V.rounds === 1 ? '' : 's'} · ${V.perfect} perfect · avg ${Math.round((V.accSum / V.rounds) * 100)}%</div>` : '<div class="vz-stats">No rounds yet</div>');
@@ -558,7 +564,7 @@ function knightDist(a, b) {
 }
 const isLight = (sq) => (FILES.indexOf(sq[0]) + +sq[1]) % 2 === 1;
 
-function drillFrame(main, foot = '') { return `<div class="vz drill"><div class="vz-head"><span class="vz-title">Drills</span>${D ? '<button class="vz-link" data-dk="home">All drills</button>' : ''}</div><div class="vz-main">${main}</div><div class="vz-foot">${foot}</div></div>`; }
+function drillFrame(main, foot = '') { return `<div class="vz drill"><div class="vz-head"><span class="vz-title">Drills</span>${D ? '<button class="btn ghost small-btn vz-quit" data-dk="home" title="Back to all drills">✕ Quit</button>' : ''}</div><div class="vz-main">${main}</div><div class="vz-foot">${foot}</div></div>`; }
 
 function drillHome() {
   D = null;

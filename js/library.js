@@ -1,6 +1,7 @@
 // Game library: importing, filtering/sorting, batch analysis, export/backup.
 import { S, $, $$, esc, toast, on, emit, colorOf, rememberName, saveSettings, fmtDate, fmtTc, accColor, TC_ICON, currentAccount, setAccount, playedBy } from './state.js';
 import { exportSave, pickSaveFile } from './backup.js';
+import { openRelayGuide } from './relayguide.js';
 import { fetchChessCom, fetchLichess, fetchLichessGame, parseAnyText, resultFor } from './games.js';
 import { Store, saveFile, pickFiles, annotatedPgn } from './storage.js';
 import { enqueue, isQueued, jobState } from './jobs.js';
@@ -475,17 +476,24 @@ async function runFetch(kind) {
  * The browser couldn't reach api.chess.com: usually a school/work web filter (e.g. Securly) that reroutes the request
  * so the browser blocks the reply. chess.com's own site still lets you download your games as PGN, which imports fine.
  */
+let guideShown = false; // auto-open the relay guide once per session
 function showCcFallback(msg, user) {
   const name = user.trim().replace(/^.*chess\.com\/(?:member|players?)\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
   if (name) { S.settings.ccUser = name; saveSettings(); } // so imported PGNs know which side is you
   const url = `https://www.chess.com/games/archive${name ? '/' + encodeURIComponent(name) : ''}`;
-  msg.innerHTML = `<div class="cc-fallback"><b>Your browser couldn't reach chess.com's game API.</b> This is usually a
-    school or work web filter, or a blocker extension, on this device or network. On another network it should work.
-    <br>Meanwhile, import your games by hand:
-    <ol><li>Open your <a href="${esc(url)}" target="_blank" rel="noopener">chess.com game archive ↗</a>.</li>
-    <li>Tick the games you want (the box at the top selects the whole page) and click <b>Download</b> to get a .pgn file.</li>
-    <li>Click <b>Open file…</b> under <i>Paste PGN or FEN</i> and pick that file, or drag it onto this page.</li></ol>
-    To make <b>Fetch games</b> work here, set up the free <b>chess.com relay</b> (⚙ Settings → <i>chess.com relay</i>).</div>`;
+  const hasRelay = !!S.settings.relayUrl;
+  const retry = () => $('#ccForm button').click();
+  msg.innerHTML = `<div class="cc-fallback"><b>${hasRelay ? 'Neither chess.com nor your relay could be reached.' : 'This network seems to be rerouting requests to chess.com.'}</b>
+    ${hasRelay ? 'Check the relay URL in the guide below, or that the network allows script.google.com.'
+      : 'A school or work web filter (or a blocker extension) is intercepting them, so the browser can\'t read the reply. A free relay under your own Google account fixes this.'}
+    <div class="row"><button type="button" class="btn primary small-btn" id="ccRelayGuide">${hasRelay ? 'Check relay setup' : 'Set up the relay (3 min)'}</button></div>
+    <div class="muted small">Or import by hand: open your <a href="${esc(url)}" target="_blank" rel="noopener">chess.com game archive ↗</a>, tick
+    the games, click <b>Download</b> (PGN), then <b>Open file…</b> below and pick that file.</div></div>`;
+  $('#ccRelayGuide', msg).addEventListener('click', () => openRelayGuide({ onSaved: retry }));
+  if (!hasRelay && !guideShown) {
+    guideShown = true;
+    openRelayGuide({ onSaved: retry, reason: '<b>Fetch games couldn\'t read chess.com on this network.</b> Something between your browser and chess.com (usually a school or work web filter) is rerouting the request. Set up the relay below and the import will work here.' });
+  }
 }
 
 // ---------------------------------------------------------------- init

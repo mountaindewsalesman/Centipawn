@@ -46,6 +46,7 @@ export function initPuzzles() {
       try { return P.chess.moves({ square: sq, verbose: true }).map((m) => m.to); } catch { return []; }
     },
   });
+  board.canDraw = () => prog.mode === 'puzzles'; // arrows help while solving, but not in Board Vision / Drills
   ctx = { hooks: {}, board, body: $('#pzlBody'), turn: $('#pzlTurn'), palette: $('#pzlPalette'), loadPuzzleData, progress: loadProgress, save, humanTheme };
   initVision(ctx);
   $('#pzlModes').addEventListener('click', (e) => {
@@ -74,7 +75,7 @@ function setMode(m) {
   $$('#pzlModes button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
   const isPz = m === 'puzzles';
   $('#view-puzzles').classList.toggle('no-board', m === 'drills');
-  if (!isPz) board.setInteractive(false);
+  if (!isPz) { board.setInteractive(false); board.clearUserDrawings(); }
   if (m === 'puzzles') { ctx.palette.classList.add('hidden'); leaveVision(); board.setInteractive(true); board.setCircles([]); board.setArrows([]); board.setLastMove(null); startOrResume(); }
   else showVision(m);
 }

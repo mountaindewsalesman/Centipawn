@@ -118,8 +118,8 @@ back them up.
 - **Re-analyze…** (Games tab, also for selected games): pick the games (selected / shown / all), the judgement style,
   and either *refresh the human data and explanations* (keeps the engine analysis, ~5 s a game) or a *full
   re-analysis* at a depth of your choice. It runs in the background; *Stop* in the top bar cancels.
-- Board overlays you can toggle: best-move arrow, threat/refutation arrows, hanging pieces, pins, undefended
-  pieces, pieces attacked by cheaper ones, and live engine lines (top 3).
+- A clean board: no overlay arrows. Turn on **Engine** under the board for live Stockfish lines (top 3), and press
+  **Space** to play the engine's best move.
 - **Explorer** (the third tab):
   - In the opening it shows what Lichess players chose in this position — how often each move was played and how
     White / draw / Black scored — filterable by rating band. Click a move to play it. This works offline: it's a
@@ -140,7 +140,7 @@ back them up.
   you're on and takes you back to the line it branched from.
 - **Find it yourself**: on any mistake, try to find the better move on your own (with hint / solution).
 - Right-click (drag) to draw your own arrows and circles (Shift = red, Ctrl/⌘ = blue, Alt = green).
-- Keyboard: ← → step, ↑ ↓ start/end, F flip, Space auto-play, Esc leave a variation.
+- Keyboard: ← → step, ↑ ↓ start/end, F flip, Space plays the best move (as on chess.com), Esc leave a variation.
 
 **Library**
 - Filter by time control (bullet/blitz/rapid/classical/daily), period (last 7/30/90/365 days), result, colour, search,

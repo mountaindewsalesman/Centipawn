@@ -259,7 +259,7 @@ export function initReview() {
     else if (k === 'ArrowUp' || k === 'Home') nav('start');
     else if (k === 'ArrowDown' || k === 'End') nav('end');
     else if (k === 'f' || k === 'F') nav('flip');
-    else if (k === ' ') nav('play');
+    else if (k === ' ') playBestMove();
     else if (k === 'Escape') exitVariation();
     else if ((k === 'Delete' || k === 'Backspace') && R.node) deleteLine();
     else return;
@@ -412,6 +412,22 @@ function exitVariation() {
 }
 
 // ---------------------------------------------------------------- moves on the board
+
+/** Space (as on chess.com): play the engine's best move from the position on the board */
+function bestUciHere() {
+  const c = current();
+  if (R.live && R.live.fen === c.fen && R.live.lines[0] && R.live.lines[0].pv[0]) return R.live.lines[0].pv[0];
+  if (c.pos && c.pos.lines && c.pos.lines[0] && c.pos.lines[0].pv[0]) return c.pos.lines[0].pv[0];
+  const a = R.game.analysis;
+  if (!c.inVar && !R.variation && a && a.moves[R.ply] && a.moves[R.ply].bestUci) return a.moves[R.ply].bestUci; // move after this position
+  return null;
+}
+function playBestMove() {
+  if (R.retry || R.think.ask != null) return; // no spoilers while you're solving
+  const u = bestUciHere();
+  if (!u) { if (!terminalEval(current().fen)) { toast('No engine move for this position yet: wait a moment for the engine'); startLive(); } return; }
+  onBoardMove(u.slice(0, 2), u.slice(2, 4), u[4]);
+}
 
 async function onBoardMove(from, to, promotion) {
   if (threatQuestion()) {
@@ -726,7 +742,7 @@ function renderArrows() {
     }
     if (t.threat && BAD.has(cls) && c.pos && c.pos.lines[0]) fromUci(c.pos.lines[0].pv[0], 'rgba(226,73,59,1)', { opacity: 0.75, width: 0.14 });
   }
-  if (t.engine) {
+  if (false) { // engine arrow removed: the best lines show as text in the engine strip / Explorer
     const live = R.live && R.live.fen === c.fen && R.live.lines[0] ? R.live.lines[0].pv[0] : null;
     const best = live || (c.pos && c.pos.lines[0] ? c.pos.lines[0].pv[0] : null);
     if (best && !arrows.some((a) => a.from + a.to === best.slice(0, 4))) fromUci(best, 'rgba(59,143,226,1)', { opacity: 0.8, width: 0.14 });

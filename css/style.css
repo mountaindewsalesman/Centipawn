@@ -279,7 +279,7 @@ body.no-coords .coord { display: none; }
   .analysis > .panel { flex-direction: row; height: calc(100vh - 84px); }
   /* the moves column only needs room for a move row; everything else goes to the review column */
   .side-a { flex: 1 1 0; min-width: 0; }
-  .side-b { flex: 0 0 232px; }
+  .side-b { flex: 0 0 292px; }
   .side > .tab-body { max-height: none; }
 }
 /* header overflow menu */
@@ -1119,3 +1119,21 @@ button.vz-mv.on { background: var(--accent-soft); box-shadow: inset 0 0 0 1px rg
 .vz-side { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: var(--text); }
 .vz-side .vz-dot { width: 20px; height: 20px; }
 .vz-foot:empty { visibility: hidden; }
+
+.vz-quit { margin-left: auto; padding: 4px 10px; font-size: 12.5px; }
+
+/* chess.com relay setup guide */
+dialog.relay-guide { max-width: 620px; }
+.relay-guide .rg-why { padding: 10px 12px; border-radius: 8px; border-left: 3px solid #e0a030; background: var(--panel-2); color: var(--text-2); font-size: 13.5px; margin-bottom: 4px; }
+.relay-guide .rg-steps { margin: 4px 0; padding-left: 22px; display: grid; gap: 12px; line-height: 1.5; color: var(--text-2); }
+.relay-guide .rg-steps b { color: var(--text); }
+.relay-guide .rg-steps ul { margin: 4px 0 0; padding-left: 18px; }
+.relay-guide .rg-steps .row { margin-top: 6px; gap: 8px; }
+.relay-guide .rg-steps input { width: 100%; margin-top: 6px; }
+.relay-guide #rgMsg { color: var(--danger); margin-top: 4px; }
+.cc-fallback .row { margin: 8px 0; }
+
+/* moves column: wrap long variation lines instead of scrolling sideways */
+.side-b, .side-b .tab-body { overflow-x: hidden; }
+.side-b .mv-row { min-width: 0; }
+.side-b .mv-row .san { min-width: 0; overflow-wrap: anywhere; }
