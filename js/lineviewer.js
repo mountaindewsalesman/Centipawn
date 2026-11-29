@@ -250,8 +250,10 @@ function renderMoves() {
 }
 
 /** comment text → HTML, with engine lines turned into links that open in the viewer */
+// "A stretch at this level …" notes now live in the Explorer tab; strip them from comments saved by older versions
+const DIFF_NOTE = /\s*(?:Within reach at this level|A stretch at this level|Hard at this level|Hard to see)[:( ][^]*?(?:\.|—[^.]*\.)(?=\s|$)/g;
 export function renderComment(text, boldFn = (t) => esc(t)) {
-  return commentParts(text).map((p) => (p.fen
+  return commentParts(String(text || '').replace(DIFF_NOTE, '')).map((p) => (p.fen
     ? `<a class="line-link" href="#" data-fen="${esc(p.fen)}" data-uci="${esc(p.ucis.join(' '))}" data-idx="${p.ucis.length}" title="Play this line on a mini board">${boldFn(p.text)}</a>`
     : boldFn(p.text))).join('');
 }
