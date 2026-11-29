@@ -56,3 +56,6 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 14 | Board Vision: no arrow drawing | ☑ | Right-click arrows only in Puzzles mode; drawings cleared when switching modes |
 | 15 | A visible way out of a round | ☑ | **✕ Quit** button in Board Vision (Esc works too) and in Drills; replaces the faint "Setup" / "All drills" text links |
 | 16 | In-app relay setup guide when chess.com is rerouted | ☑ | Opens automatically the first time Fetch games fails. Step-by-step dialog: Copy script, link to script.google.com, deploy settings, URL box, **Save & try again**. Also in ⚙ Settings → chess.com relay → *Step-by-step setup guide* |
+| 17 | Remove the board overlay toggles/arrows in Analysis | ☑ | Best move, Threats, Hanging, Pins, Undefended and Attacked buttons removed and forced off for existing users; no engine arrow either. **Engine** (live lines) stays. Right-click drawing still works. |
+| 18 | Space plays the engine's best move (like chess.com) | ☑ | Uses live lines, else the stored analysis. Disabled while solving a retry or Think-first question. Autoplay stays on its button. |
+| 19 | Wider move list, no sideways scrolling | ☑ | The moves column on wide screens goes from 232 to 292 px; long variation lines wrap. |

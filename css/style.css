@@ -279,7 +279,7 @@ body.no-coords .coord { display: none; }
   .analysis > .panel { flex-direction: row; height: calc(100vh - 84px); }
   /* the moves column only needs room for a move row; everything else goes to the review column */
   .side-a { flex: 1 1 0; min-width: 0; }
-  .side-b { flex: 0 0 232px; }
+  .side-b { flex: 0 0 292px; }
   .side > .tab-body { max-height: none; }
 }
 /* header overflow menu */
@@ -1132,3 +1132,8 @@ dialog.relay-guide { max-width: 620px; }
 .relay-guide .rg-steps input { width: 100%; margin-top: 6px; }
 .relay-guide #rgMsg { color: var(--danger); margin-top: 4px; }
 .cc-fallback .row { margin: 8px 0; }
+
+/* moves column: wrap long variation lines instead of scrolling sideways */
+.side-b, .side-b .tab-body { overflow-x: hidden; }
+.side-b .mv-row { min-width: 0; }
+.side-b .mv-row .san { min-width: 0; overflow-wrap: anywhere; }

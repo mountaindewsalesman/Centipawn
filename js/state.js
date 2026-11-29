@@ -16,7 +16,7 @@ export const DEFAULTS = {
   coords: true,
   model: '',
   reviewStyle: 'human', // 'human': errors only count if a player at that level could see them; 'engine': chess.com style
-  toggles: { best: true, threat: true, hanging: false, pins: true, loose: false, attacked: false, engine: false, explorer: true },
+  toggles: { best: false, threat: false, hanging: false, pins: false, loose: false, attacked: false, engine: false, explorer: true },
   lib: { tc: 'all', period: '0', result: 'all', color: 'all', has: 'any', sort: 'date', q: '' },
   ins: { tc: 'all', period: '90' },
   scout: { site: 'chess.com', user: '', n: '30', tc: 'all' },
@@ -34,6 +34,8 @@ export const S = {
 export async function loadSettings() {
   const s = (await Store.get('settings')) || {};
   S.settings = { ...structuredClone(DEFAULTS), ...s, toggles: { ...DEFAULTS.toggles, ...(s.toggles || {}) }, lib: { ...DEFAULTS.lib, ...(s.lib || {}) } };
+  // the board overlays (best-move / threat arrows, hanging rings, pin lines, dots) were removed from the UI
+  Object.assign(S.settings.toggles, { best: false, threat: false, hanging: false, pins: false, loose: false, attacked: false });
   // one-time move to the new default board for people who never picked one
   if (!s.themeV2) { S.settings.theme = 'slate'; S.settings.themeV2 = true; }
   // one-time move to depth 14 (Chesskit's default) so estimated Elo matches theirs
