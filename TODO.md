@@ -1,4 +1,4 @@
-# Chess Analyzer — work tracker
+# Centipawn (formerly Chess Analyzer) — work tracker
 
 Living to-do list for the current round of changes. Updated as agents report in.
 Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gifted-faraday-vag5h0`)
@@ -12,6 +12,7 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 5 | New **Puzzles & Board Vision** tab (lichess open puzzle DB + blindfold/"reconstruct the board" drills) | E (sonnet) | ◐ | |
 | 6 | Packaging: static GitHub Pages site (no Python), data in browser storage, import/export save file (migrates the old `~/.chess-analyzer` data); fix chess.com import for fresh installs | F (sonnet) | ◐ | |
 | 7 | Answer: where does the save data live? | me | ☑ | See below |
+| 9 | Rebrand to **Centipawn**: round dark-blue pawn logo (`assets/logo.svg`) used for the header and favicon, deeper blue accent, renamed in the UI | me | ◐ | UI done. README follows once #6 merges. **You:** rename the repo on GitHub (Settings → General). |
 | 8 | Merge agent branches, test, push | me | ◐ | A, B, C merged; browser test running |
 
 ## Where your data lives (answer to #7)
