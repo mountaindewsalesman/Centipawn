@@ -23,6 +23,7 @@ import { THEMES } from './themes.js';
 import { OpeningTrainer, drillList, drillKey } from './repertoire.js';
 import { EndgameTrainer, PlayoutTrainer, endgameList, playoutList, LEVELS, levelKey, opponentMove } from './endgames.js';
 import { maiaHistory } from './maia.js';
+import { staticOk, judgePuzzle, loadVerdicts, verdictFor, saveVerdict, tooWon, MAX_USER_MOVES } from './puzzlefilter.js';
 
 const SUBMODES = { openings: OpeningTrainer, endgames: EndgameTrainer, playout: PlayoutTrainer };
 const sub = () => SUBMODES[S.settings.practice.mode] || null;
@@ -30,7 +31,7 @@ const sub = () => SUBMODES[S.settings.practice.mode] || null;
 const DEPTH = 14;
 const ACCEPT_LOSS = 5; // a move within 5% win-probability of the best counts as correct
 const REPLY_DEPTH = 16; // the opponent's defence is searched fresh and a bit deeper, so it plays its best
-const MAX_PUNISH_MOVES = 6;
+const MAX_PUNISH_MOVES = MAX_USER_MOVES; // see puzzlefilter.js: puzzles are short
 
 const P = {
   list: [],
@@ -58,7 +59,8 @@ function puzzlesFor(f) {
     .filter((g) => g.analysis && practiceGame(g, f));
   const list = [];
   for (const g of games) list.push(...gameCandidates(g, f.mode, practiceSides(g, f)));
-  return list.filter((pz) => !skipDone(key(pz), f.skip));
+  // puzzles that failed the deeper quality check (puzzlefilter.js) are never shown again
+  return list.filter((pz) => !skipDone(key(pz), f.skip) && !(verdictFor(key(pz)) && verdictFor(key(pz)).ok === false));
 }
 
 // a game's candidates only change when its analysis does, so they're worked out once (opening the Practice tab
@@ -84,6 +86,7 @@ let warming = false;
 export function warmPractice() {
   if (warming) return;
   warming = true;
+  loadVerdicts();
   const f = S.settings.practice || {};
   const jobs = [];
   for (const g of S.games.values()) {
@@ -109,6 +112,7 @@ function mistakePositions(g, mode, sides) {
     const r = a.moves[i];
     const prev = i > 0 ? a.moves[i - 1] : null;
     if (!r || !r.bestUci || !a.positions[i].lines[0]) return;
+    if (!staticOk(a.positions[i], me)) return; // already decided, or no clearly-best move
     if (mode === 'fix') {
       if (r.cls === 'mistake' || r.cls === 'blunder') list.push({ type: 'fix', id: g.id, ply: i, date: g.date, me, tags: r.tags || [] });
     } else {
@@ -141,7 +145,7 @@ function criticalPositions(g, mode, sides = ['w', 'b']) {
       if (w0 < 25 || w0 > 70 || w1 > w0 - 20 || w1 > 35) continue;
     } else {
       // clearly better/winning with the best move, and the alternatives throw most of it away
-      if (w0 < 75 || w1 > 62 || w0 - w1 < 15) continue;
+      if (w0 < 75 || tooWon(P.lines[0].eval, w0, mover) || w1 > 62 || w0 - w1 < 15) continue;
       if (i >= 1 && a.moves[i - 1].cls === 'blunder') continue; // a gift from a one-move blunder → "Missed wins"
     }
     const mt = best ? moveMotifs(g.moves[i].before, best) : null;
@@ -648,6 +652,7 @@ function renderSessionHead(extra) {
 /** called when the tab is shown */
 export async function showPractice() {
   await loadPracticeResults();
+  await loadVerdicts();
   syncControls();
   // filters changed elsewhere (Insights → "Practice →", Games tab): go straight into that session
   const sig = JSON.stringify(S.settings.practice);
@@ -743,6 +748,7 @@ function showGameMove() {
     if (c.deep) { c.state = 'waiting'; renderPanel(); return; } // already verified (e.g. after a wrong try)
     return verifyCritical(c);
   }
+  if ((c.pz.type === 'fix' || c.pz.type === 'punish') && !c.verified) return verifyPuzzle(c);
   const gm = c.g.moves[c.k];
   // what you actually played, as a dashed red arrow
   board.setArrows([{ from: gm.from, to: gm.to, color: 'rgba(240,96,90,1)', opacity: 0.6, width: 0.12, dash: true }]);
@@ -765,6 +771,7 @@ async function verifyCritical(c) {
   const win = (l) => winFor(l.eval, c.me);
   const lines = pos.lines;
   let sols = [], ok = false;
+  // (attack puzzles are additionally judged for a short decisive line below)
   if (lines.length >= 2) {
     const w0 = win(lines[0]);
     if (c.pz.type === 'defend') {
@@ -775,13 +782,48 @@ async function verifyCritical(c) {
       ok = sols.length >= 1 && sols.length <= 2 && lines.filter((l) => !sols.includes(l)).every((l) => win(l) <= 65);
     }
   }
-  if (!ok) return dropCurrent(); // not a real "only move" position at a deeper look
+  if (ok && c.pz.type === 'attack') ok = judgePuzzle('attack', c.startFen, lines, c.me).ok; // short, decisive line
+  if (!ok) { saveVerdict(key(c.pz), { ok: false }); return dropCurrent(); } // not a real "only move" position at a deeper look
   c.deep = pos;
   c.solutions = sols.map((l) => l.pv[0]);
   c.holdWin = c.pz.type === 'defend' ? win(lines[0]) - 10 : 80;
   c.evals.set(c.startFen, Promise.resolve(pos));
   c.state = 'waiting';
   renderPanel();
+}
+
+/**
+ * Re-validate a "Fix my mistakes" / "Punish" candidate with a deeper 3-line search (cached per puzzle): the best move
+ * must be clearly best, the line short and decisive, and the opponent's replies forced; otherwise it's dropped, or
+ * (several moves where the defence has choices) cut to the move that already cashes in.
+ */
+async function verifyPuzzle(c) {
+  const k = key(c.pz), cached = verdictFor(k);
+  if (cached && cached.ok) { c.verified = true; if (c.pz.type === 'punish') c.target = Math.min(c.target, cached.n || 1); return showGameMove(); }
+  c.state = 'verifying';
+  renderPanel();
+  const ucis = c.g.moves.slice(0, c.k).map((m) => m.uci);
+  let r;
+  try {
+    const pos = await evalPosition(c.startFen, c.g.startFen, ucis, 16, { multipv: 3 });
+    if (P.cur !== c) return;
+    r = judgePuzzle(c.pz.type, c.startFen, pos.lines, c.me);
+    if (r.ok && r.n > 1) {
+      const first = pos.lines[0].pv[0];
+      const after = new Chess(c.startFen).move({ from: first.slice(0, 2), to: first.slice(2, 4), promotion: first[4] });
+      const rp = await evalPosition(after.after, c.g.startFen, ucis.concat(first), 14, { multipv: 2 });
+      if (P.cur !== c) return;
+      r = judgePuzzle(c.pz.type, c.startFen, pos.lines, c.me, rp.lines);
+    }
+    if (r.ok) c.evals.set(c.startFen, Promise.resolve(pos));
+  } catch { return; }
+  if (P.cur !== c) return;
+  saveVerdict(k, r);
+  if (!r.ok) return dropCurrent();
+  c.verified = true;
+  if (c.pz.type === 'punish') c.target = Math.min(c.target, r.n);
+  if (c.pz.type === 'fix') c.target = 1;
+  showGameMove();
 }
 
 /** a candidate that doesn't hold up at a deeper look: drop it and move on */
@@ -931,7 +973,7 @@ async function onUserMove(from, to, promotion) {
   if (oneMove || isCheckmate) return solved();
   // punish: the move count is only a minimum — keep going until the win is clear and nothing of yours hangs
   const clear = clearlyWon(c, afterEval);
-  if ((c.userMoves >= c.target && clear) || (c.userMoves >= MAX_PUNISH_MOVES && winFor(afterEval, c.me) >= 75)) return solved();
+  if ((c.userMoves >= c.target && (clear || c.verified)) || (c.userMoves >= MAX_PUNISH_MOVES && winFor(afterEval, c.me) >= 75)) return solved();
   if (c.userMoves >= c.target && !clear) c.extra = true;
 
   // the opponent defends with the engine's best reply
