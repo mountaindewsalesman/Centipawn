@@ -9,6 +9,7 @@ import { initInsights, renderInsights } from './insights.js';
 import { initPractice, showPractice, warmPractice } from './practice.js';
 import { initScout, showScout } from './scout.js';
 import { initPlay, showPlay } from './play.js';
+import { initPuzzles, showPuzzles } from './puzzles.js';
 import { jobState, cancelJobs } from './jobs.js';
 import { detectOllama } from './llm.js';
 import { rescoreStale } from './rescore.js';
@@ -51,6 +52,7 @@ async function boot() {
   initPractice();
   initScout();
   initPlay();
+  initPuzzles();
   initSettings();
   on('job', renderJobStatus);
   on('job-progress', renderJobStatus);
@@ -87,7 +89,7 @@ function applyLook() {
 // ---------------------------------------------------------------- routing
 
 function show(view) {
-  for (const v of ['library', 'analysis', 'play', 'practice', 'scout', 'insights']) $('#view-' + v).classList.toggle('hidden', v !== view);
+  for (const v of ['library', 'analysis', 'play', 'practice', 'puzzles', 'scout', 'insights']) $('#view-' + v).classList.toggle('hidden', v !== view);
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.view === view));
 }
 
@@ -115,6 +117,7 @@ async function route() {
   if (h === '/insights') { show('insights'); renderInsights(); return; }
   if (h === '/play') { show('play'); showPlay(); return; }
   if (h === '/practice') { show('practice'); showPractice(); return; }
+  if (h === '/puzzles') { show('puzzles'); showPuzzles(); return; }
   if (h === '/scout') { show('scout'); showScout(); return; }
   show('library');
   renderLibrary();
