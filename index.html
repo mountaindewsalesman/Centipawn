@@ -21,6 +21,7 @@
       <a href="#/analysis" data-view="analysis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>Analysis</a>
       <a href="#/play" data-view="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 20h6M10 16h4l1-6H9zM12 4v3M10.5 5.5h3"/></svg>Play</a>
       <a href="#/practice" data-view="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8" fill="currentColor"/></svg>Practice</a>
+      <a href="#/puzzles" data-view="puzzles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 4h4v3a2 2 0 1 0 0 4v3h-4v-2a2 2 0 1 0-4 0V8h4z"/></svg>Puzzles</a>
       <a href="#/scout" data-view="scout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Scout</a>
       <a href="#/insights" data-view="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Insights</a>
     </nav>
@@ -283,6 +284,24 @@
             <select id="pzTheme" class="hidden" title="Only puzzles of this kind"></select>
           </div>
           <div id="pzBody" class="pz-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= PUZZLES (Lichess puzzles + Board Vision) ======================= -->
+    <section id="view-puzzles" class="view hidden">
+      <div class="practice pzl">
+        <div class="board-col">
+          <div class="pz-turn" id="pzlTurn"></div>
+          <div class="board-wrap"><div id="pzlBoard"></div></div>
+          <div class="pzl-palette hidden" id="pzlPalette"></div>
+          <div class="pz-nav"><span class="spacer"></span><button class="icon-btn" id="pzlFlip" title="Flip board">⇅</button></div>
+        </div>
+        <div class="panel pz-panel">
+          <div class="pz-head"><div class="seg pz-mode" id="pzlModes">
+            <button data-m="puzzles">Puzzles</button><button data-m="vision">Board Vision</button><button data-m="drills">Drills</button>
+          </div></div>
+          <div class="pz-body" id="pzlBody"></div>
         </div>
       </div>
     </section>
