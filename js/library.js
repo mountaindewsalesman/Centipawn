@@ -484,7 +484,8 @@ function showCcFallback(msg, user) {
     <br>Meanwhile, import your games by hand:
     <ol><li>Open your <a href="${esc(url)}" target="_blank" rel="noopener">chess.com game archive ↗</a>.</li>
     <li>Tick the games you want (the box at the top selects the whole page) and click <b>Download</b> to get a .pgn file.</li>
-    <li>Click <b>Open file…</b> under <i>Paste PGN or FEN</i> and pick that file, or drag it onto this page.</li></ol></div>`;
+    <li>Click <b>Open file…</b> under <i>Paste PGN or FEN</i> and pick that file, or drag it onto this page.</li></ol>
+    To make <b>Fetch games</b> work here, set up the free <b>chess.com relay</b> (⚙ Settings → <i>chess.com relay</i>).</div>`;
 }
 
 // ---------------------------------------------------------------- init

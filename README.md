@@ -29,6 +29,22 @@ Older versions kept a copy of your library in `~/.chess-analyzer`. Zip that fold
 open the site, then **Settings → Your data → Import save file** and pick the zip (or **Import folder…** and pick the
 folder itself). Choose Merge or Replace.
 
+### chess.com import on filtered networks
+
+Some school and work networks run a web filter (Securly and the like) that reroutes the browser's requests to
+`api.chess.com`. The filter allows the data, but the browser can't read the rerouted reply, so **Fetch games** says it
+couldn't reach chess.com. The fix is a free relay that runs under your own Google account:
+
+1. Go to [script.google.com](https://script.google.com) → **New project**, and replace everything in `Code.gs` with
+   [`tools/chess-relay.gs`](tools/chess-relay.gs).
+2. **Deploy → New deployment →** type **Web app**. Set *Execute as*: **Me** and *Who has access*: **Anyone**, then click
+   **Deploy**. The first time, Google asks you to authorize it: **Advanced → Go to project → Allow**.
+3. Copy the **Web app URL** (it ends in `/exec`) into Centipawn under **⚙ Settings → chess.com relay**, then click
+   **Save**.
+
+The relay only fetches public chess.com and lichess game data, keeps nothing, and is used only when the direct request
+fails. If you don't want to set one up, use chess.com's own archive page (*Download* → PGN), then **Open file…**.
+
 ## Share it with friends
 
 Send them the link. Each person's games and analyses live in their own browser; use **Export save file** to move or
