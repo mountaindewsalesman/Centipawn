@@ -388,7 +388,7 @@ function nav(what) {
 }
 
 function startAutoplay() {
-  $('#playBtn').classList.add('on');
+  $('#playBtn')?.classList.add('on');
   R.autoplay = setInterval(() => {
     const atEnd = R.node ? !R.node.children[0] : R.ply >= R.game.moves.length;
     if (atEnd) { stopAutoplay(); return; }
@@ -740,7 +740,7 @@ function renderArrows() {
     }
     if (t.threat && BAD.has(cls) && c.pos && c.pos.lines[0]) fromUci(c.pos.lines[0].pv[0], 'rgba(226,73,59,1)', { opacity: 0.75, width: 0.14 });
   }
-  if (false) { // engine arrow removed: the best lines show as text in the engine strip / Explorer
+  if (t.engine) {
     const live = R.live && R.live.fen === c.fen && R.live.lines[0] ? R.live.lines[0].pv[0] : null;
     const best = live || (c.pos && c.pos.lines[0] ? c.pos.lines[0].pv[0] : null);
     if (best && !arrows.some((a) => a.from + a.to === best.slice(0, 4))) fromUci(best, 'rgba(59,143,226,1)', { opacity: 0.8, width: 0.14 });

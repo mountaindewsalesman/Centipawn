@@ -118,8 +118,8 @@ back them up.
 - **Re-analyze…** (Games tab, also for selected games): pick the games (selected / shown / all), the judgement style,
   and either *refresh the human data and explanations* (keeps the engine analysis, ~5 s a game) or a *full
   re-analysis* at a depth of your choice. It runs in the background; *Stop* in the top bar cancels.
-- A clean board: no overlay arrows. Turn on **Engine** under the board for live Stockfish lines (top 3), and press
-  **Space** to play the engine's best move.
+- Board overlays you can toggle: best-move arrow, threat/refutation arrows, hanging pieces, pins, undefended
+  pieces, pieces attacked by cheaper ones, and live engine lines (top 3). Press **Space** to play the engine's best move.
 - **Explorer** (the third tab):
   - In the opening it shows what Lichess players chose in this position — how often each move was played and how
     White / draw / Black scored — filterable by rating band. Click a move to play it. This works offline: it's a
