@@ -47,13 +47,15 @@
           <h3><span class="src-dot cc"></span>chess.com</h3>
           <form id="ccForm" class="stack">
             <input id="ccUser" placeholder="chess.com username" autocomplete="off" spellcheck="false">
+            <button class="btn primary" type="button" id="ccRecent" title="Every game since the newest chess.com game already in your library">Fetch recent</button>
             <div class="row">
               <label class="muted small" for="ccDays">Last</label>
               <input id="ccDays" type="number" min="1" max="3650" value="30" class="num">
               <span class="muted small">days</span>
-              <button class="btn primary grow" type="submit">Fetch games</button>
+              <button class="btn grow" type="submit">Fetch</button>
             </div>
           </form>
+          <div class="fetch-filters" data-src="cc"></div>
           <div class="muted small" id="ccMsg"></div>
         </div>
 
@@ -71,13 +73,15 @@
           <summary><h3><span class="src-dot li"></span>lichess</h3></summary>
           <form id="liForm" class="stack">
             <input id="liUser" placeholder="lichess username" autocomplete="off" spellcheck="false">
+            <button class="btn primary" type="button" id="liRecent" title="Every game since the newest lichess game already in your library">Fetch recent</button>
             <div class="row">
               <label class="muted small" for="liDays">Last</label>
               <input id="liDays" type="number" min="1" max="3650" value="30" class="num">
               <span class="muted small">days</span>
-              <button class="btn grow" type="submit">Fetch games</button>
+              <button class="btn grow" type="submit">Fetch</button>
             </div>
           </form>
+          <div class="fetch-filters" data-src="li"></div>
           <div class="muted small" id="liMsg"></div>
         </details>
 
@@ -430,11 +434,6 @@
         <p class="muted small">If <b>Fetch games</b> says it couldn't reach chess.com on this device (a school or work web filter can cause this), set up your own free relay with Google Apps Script (<a href="https://github.com/mountaindewsalesman/centipawn/blob/main/tools/chess-relay.gs" target="_blank" rel="noopener">script and 3-step setup ↗</a>) and paste its web app URL here. It's only used when the direct request fails.</p>
         <label>Relay URL <input id="setRelay" type="url" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false" autocomplete="off"></label>
         <div class="row"><button type="button" class="btn small-btn" id="setRelayGuide">Step-by-step setup guide</button></div>
-      </fieldset>
-      <fieldset>
-        <legend>AI explanations (optional)</legend>
-        <p class="muted small" id="llmStatus">Checking for a local Ollama install…</p>
-        <label>Model <select id="setModel"></select></label>
       </fieldset>
       <div class="row end">
         <button class="btn" value="cancel">Close</button>

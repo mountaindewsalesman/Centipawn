@@ -11,7 +11,6 @@ import { initScout, showScout } from './scout.js';
 import { initPlay, showPlay } from './play.js';
 import { initPuzzles, showPuzzles } from './puzzles.js';
 import { jobState, cancelJobs } from './jobs.js';
-import { detectOllama } from './llm.js';
 import { rescoreStale } from './rescore.js';
 import { initBackup, exportSave, pickSaveFile, pickSaveFolder } from './backup.js';
 import { userColorIn, setRelay } from './games.js';
@@ -67,11 +66,6 @@ async function boot() {
   on('game-updated', () => setTimeout(warmPractice, 1500));
 
 
-  detectOllama().then((models) => {
-    S.ollamaModels = models;
-    if (models && models.length && !S.settings.model) { S.settings.model = models[0]; saveSettings(); }
-    if (currentGame()) renderReview({ animate: false });
-  });
 }
 
 function applyLook() {
@@ -203,19 +197,6 @@ function initSettings() {
     $('#setSound').checked = s.sound;
     $('#setCoords').checked = s.coords !== false;
     $('#setRelay').value = s.relayUrl || '';
-    const models = S.ollamaModels = await detectOllama();
-    const sel = $('#setModel');
-    if (models && models.length) {
-      $('#llmStatus').innerHTML = `Found Ollama with ${models.length} model${models.length > 1 ? 's' : ''}. An <b>Ask AI</b> button will appear on analyzed moves. The AI is only given engine-verified facts, so it explains rather than calculates.`;
-      sel.innerHTML = models.map((m) => `<option ${m === s.model ? 'selected' : ''}>${esc(m)}</option>`).join('');
-      sel.disabled = false;
-    } else {
-      $('#llmStatus').innerHTML = `Not required — the built-in coach already explains every move from the engine's analysis.
-        If you'd like extra AI commentary, install the free <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> app,
-        run <code>ollama pull llama3.2</code> (≈2&nbsp;GB), and reopen this dialog. Everything stays on your computer; no account needed.`;
-      sel.innerHTML = '<option>—</option>';
-      sel.disabled = true;
-    }
     dlg.showModal();
   });
   $('#setExport').addEventListener('click', exportSave);
@@ -240,7 +221,6 @@ function initSettings() {
     if (relay && !/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(relay)) toast('That relay URL doesn\'t look like a Google Apps Script web app URL (https://script.google.com/…/exec).', 'err');
     s.relayUrl = relay;
     setRelay(relay);
-    if (!$('#setModel').disabled) s.model = $('#setModel').value;
     for (const n of s.names.split(',')) rememberName(n.trim());
     saveSettings();
     applyLook();

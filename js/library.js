@@ -435,26 +435,65 @@ export async function importFiles(files) {
   if (n && files.some((f) => /\.json$/i.test(f.name))) toast(`Restored ${n} game${n === 1 ? '' : 's'}`, 'ok');
 }
 
-async function runFetch(kind) {
+// which fetched games to import (shared by chess.com and lichess); a game with an unknown result/time class is kept
+const FILTERS = [['win', 'Won'], ['loss', 'Lost'], ['draw', 'Drawn'], null, ['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['classical', 'Classical'], ['daily', 'Daily']];
+function fetchFilter() {
+  if (!S.settings.fetchFilter) S.settings.fetchFilter = Object.fromEntries(FILTERS.filter(Boolean).map(([k]) => [k, true]));
+  return S.settings.fetchFilter;
+}
+function renderFetchFilters() {
+  const ff = fetchFilter();
+  const box = (f) => (f ? `<label class="ff"><input type="checkbox" data-ff="${f[0]}" ${ff[f[0]] !== false ? 'checked' : ''}>${f[1]}</label>` : '<span class="ff-sep"></span>');
+  $$('.fetch-filters').forEach((el) => { el.innerHTML = `<div class="ff-row">${FILTERS.map(box).join('')}</div>`; });
+}
+function keepGame(g) {
+  const ff = fetchFilter();
+  const res = resultFor(g, g.userColor);
+  if (res && ff[res] === false) return false;
+  if (g.timeClass in ff && ff[g.timeClass] === false) return false;
+  return true;
+}
+
+/** newest game already in the library from this site where `user` played */
+function newestFrom(isCC, user) {
+  const u = user.trim().toLowerCase();
+  const src = isCC ? 'chess.com' : 'lichess';
+  let best = 0;
+  for (const g of S.games.values()) {
+    if (g.source !== src) continue;
+    if ((g.white || '').toLowerCase() !== u && (g.black || '').toLowerCase() !== u) continue;
+    if (g.date > best) best = g.date;
+  }
+  return best;
+}
+
+async function runFetch(kind, { recent = false } = {}) {
   const isCC = kind === 'cc';
   const user = $(isCC ? '#ccUser' : '#liUser').value.trim();
   const days = Math.max(1, +$(isCC ? '#ccDays' : '#liDays').value || 30);
+  S.settings[isCC ? 'ccDays' : 'liDays'] = days; // remembered for next time
   const msg = $(isCC ? '#ccMsg' : '#liMsg');
-  const btn = $(`#${kind}Form button`);
-  btn.disabled = true;
+  const btns = [$(`#${kind}Form button[type=submit]`), $(`#${kind}Recent`)];
+  const since = recent && user ? newestFrom(isCC, user) : 0;
+  if (recent && !since) toast(`No ${isCC ? 'chess.com' : 'lichess'} games for ${user || 'that user'} here yet, so fetching the last ${days} days.`);
+  btns.forEach((b) => { b.disabled = true; });
   try {
-    const games = await (isCC ? fetchChessCom : fetchLichess)(user, days, (m) => { msg.textContent = m; });
+    const fetched = await (isCC ? fetchChessCom : fetchLichess)(user, days, (m) => { msg.textContent = m; }, since ? { since } : {});
     if (isCC) S.settings.ccUser = user; else S.settings.liUser = user;
     saveSettings();
+    const games = fetched.filter(keepGame);
+    const skipped = fetched.length - games.length;
     const { added } = await addGames(games);
-    msg.textContent = `${games.length} games in the last ${days} days · ${added.length} new.`;
-    if (!games.length) toast('No standard games found in that period.');
+    const span = since ? `since ${fmtDate(since)}` : `in the last ${days} days`;
+    msg.textContent = `${fetched.length} game${fetched.length === 1 ? '' : 's'} ${span} · ${added.length} new${skipped ? ` · ${skipped} skipped by the filters` : ''}.`;
+    if (!fetched.length) toast(since ? 'No new games since the last fetch.' : 'No standard games found in that period.');
     maybeAutoAnalyze(added);
     if (games.length) {
       // show what was just fetched: switch to that account and clear the filters that would hide some of it
       const lib = S.settings.lib;
       Object.assign(lib, { tc: 'all', result: 'all', color: 'all', has: 'any', q: '' });
-      lib.period = String(days <= 7 ? 7 : days <= 30 ? 30 : days <= 90 ? 90 : days <= 365 ? 365 : 0);
+      const spanDays = since ? Math.ceil((Date.now() - since) / 86400000) : days;
+      lib.period = String(spanDays <= 7 ? 7 : spanDays <= 30 ? 30 : spanDays <= 90 ? 90 : spanDays <= 365 ? 365 : 0);
       $('#searchBox').value = '';
       const g0 = games.find((g) => g.userColor) || {};
       const name = (g0.userColor === 'w' ? g0.white : g0.userColor === 'b' ? g0.black : null) || user;
@@ -468,7 +507,7 @@ async function runFetch(kind) {
     toast(e.message || String(e), 'err');
     if (isCC && e.network) showCcFallback(msg, user);
   } finally {
-    btn.disabled = false;
+    btns.forEach((b) => { b.disabled = false; });
   }
 }
 
@@ -482,7 +521,7 @@ function showCcFallback(msg, user) {
   if (name) { S.settings.ccUser = name; saveSettings(); } // so imported PGNs know which side is you
   const url = `https://www.chess.com/games/archive${name ? '/' + encodeURIComponent(name) : ''}`;
   const hasRelay = !!S.settings.relayUrl;
-  const retry = () => $('#ccForm button').click();
+  const retry = () => $('#ccForm button[type=submit]').click();
   msg.innerHTML = `<div class="cc-fallback"><b>${hasRelay ? 'Neither chess.com nor your relay could be reached.' : 'This network seems to be rerouting requests to chess.com.'}</b>
     ${hasRelay ? 'Check the relay URL in the guide below, or that the network allows script.google.com.'
       : 'A school or work web filter (or a blocker extension) is intercepting them, so the browser can\'t read the reply. A free relay under your own Google account fixes this.'}
@@ -507,6 +546,18 @@ export function initLibrary() {
 
   $('#ccForm').addEventListener('submit', (e) => { e.preventDefault(); runFetch('cc'); });
   $('#liForm').addEventListener('submit', (e) => { e.preventDefault(); runFetch('li'); });
+  $('#ccRecent').addEventListener('click', () => runFetch('cc', { recent: true }));
+  $('#liRecent').addEventListener('click', () => runFetch('li', { recent: true }));
+  if (S.settings.ccDays) $('#ccDays').value = S.settings.ccDays;
+  if (S.settings.liDays) $('#liDays').value = S.settings.liDays;
+  renderFetchFilters();
+  $$('.fetch-filters').forEach((el) => el.addEventListener('change', (e) => {
+    const k = e.target.dataset.ff;
+    if (!k) return;
+    fetchFilter()[k] = e.target.checked;
+    saveSettings();
+    renderFetchFilters(); // keep both cards in sync
+  }));
   $('#pasteImport').addEventListener('click', async () => {
     try { await importText($('#pasteBox').value); $('#pasteBox').value = ''; } catch (e) { toast(e.message, 'err'); }
   });

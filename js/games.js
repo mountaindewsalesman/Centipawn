@@ -205,7 +205,7 @@ export async function fetchChessCom(username, days, onProgress = () => {}, opts 
   if (!r.ok) throw new Error(r.status === 429 ? 'chess.com is rate-limiting requests; wait a minute and retry.' : `chess.com returned ${r.status}. Try again in a minute.`);
   let archives = [];
   try { archives = (await r.json()).archives || []; } catch { throw new Error('chess.com sent a reply the app could not read. Try again in a minute.'); }
-  const since = Date.now() - days * 86400000;
+  const since = opts.since || Date.now() - days * 86400000; // opts.since (ms): only games after it (Fetch recent)
   const sinceMonth = new Date(since);
   const wanted = archives.filter((url) => {
     const m = /(\d{4})\/(\d{2})$/.exec(url);
@@ -223,7 +223,7 @@ export async function fetchChessCom(username, days, onProgress = () => {}, opts 
     let j;
     try { j = await res.json(); } catch { failed++; continue; }
     for (const g of j.games || []) {
-      if (g.rules !== 'chess' || !g.pgn || g.end_time * 1000 < since) continue;
+      if (g.rules !== 'chess' || !g.pgn || g.end_time * 1000 < since || (opts.since && g.end_time * 1000 <= opts.since)) continue;
       if (opts.timeClass && opts.timeClass !== 'all' && (g.time_class === 'daily' ? 'daily' : g.time_class) !== opts.timeClass) continue;
       try {
         const game = gameFromPgn(g.pgn, {
@@ -246,10 +246,10 @@ export async function fetchChessCom(username, days, onProgress = () => {}, opts 
 
 // ---------------------------------------------------------------- lichess
 
-export async function fetchLichess(username, days, onProgress = () => {}) {
+export async function fetchLichess(username, days, onProgress = () => {}, opts = {}) {
   const u = username.trim();
   if (!u) throw new Error('Enter a lichess username.');
-  const since = Date.now() - days * 86400000;
+  const since = opts.since ? opts.since + 1 : Date.now() - days * 86400000;
   onProgress('Fetching lichess games…');
   const r = await apiFetch(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?since=${since}&max=300&clocks=true&opening=false&evals=false`, {
     headers: { Accept: 'application/x-chess-pgn' },

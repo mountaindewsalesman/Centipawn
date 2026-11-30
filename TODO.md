@@ -59,3 +59,7 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 17 | Remove the board overlay toggles/arrows in Analysis | ☑ | Best move, Threats, Hanging, Pins, Undefended and Attacked buttons removed and forced off for existing users; no engine arrow either. **Engine** (live lines) stays. Right-click drawing still works. |
 | 18 | Space plays the engine's best move (like chess.com) | ☑ | Uses live lines, else the stored analysis. Disabled while solving a retry or Think-first question. Autoplay stays on its button. |
 | 19 | Wider move list, no sideways scrolling | ☑ | The moves column on wide screens goes from 232 to 292 px; long variation lines wrap. |
+| 20 | Remember the "last N days" number | ☑ | Saved separately for chess.com and lichess |
+| 21 | **Fetch recent** button (above the days row) | ☑ | Fetches every game after the newest one already in your library for that site and username. If there are none yet, falls back to the last N days |
+| 22 | Import filters: Won / Lost / Drawn · Bullet / Blitz / Rapid / Classical / Daily | ☑ | Shared by both cards and remembered. Unticked kinds aren't imported; the status line says how many were skipped |
+| 23 | Remove the AI/LLM (Ollama) explanations entirely | ☑ | `js/llm.js` deleted. The Ask AI button, Ollama detection, the Settings section, `factsForLLM`, CSS and README text are all removed |

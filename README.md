@@ -236,14 +236,11 @@ missed tactics… — per 10 games, next to your opponents' rate, each with a *P
 **Settings** (gear icon): your own usernames (optional — only used to say "you" in game reviews), analysis depth, engine threads,
 board colours, move sounds (put your own `move` / `capture` files in `assets/sounds/`), auto-analysis.
 
-## About the explanations (and why there's no built-in LLM)
+## About the explanations
 
 Small language models that run on a laptop are bad at chess — they invent moves and tactics. So the coach is
 rule-based and grounded: every sentence comes from the engine's actual lines plus concrete board geometry
 (attack maps, exchange evaluation, pins, forks…). It's instant, free and never hallucinates.
-
-If you *already* run [Ollama](https://ollama.com) (free, local, no account), the app detects it and adds an
-**Ask AI** button that rephrases those engine-verified facts conversationally. Entirely optional.
 
 ## Whose games are these?
 

@@ -8,7 +8,7 @@ import { winW, winFor, formatEval } from './evals.js';
 import { positionOverlays, parseFen, sqName } from './tactics.js';
 import { buildReview, terminalEval, judgeMove } from './analyzer.js';
 import { fromEngine } from './evals.js';
-import { sanLine, numberedLine, factsForLLM, plainComment, threatSummary } from './coach.js';
+import { sanLine, numberedLine, plainComment, threatSummary } from './coach.js';
 import { initViewer, openViewer, renderComment, bindLinks } from './lineviewer.js';
 import { identifyOpening } from './openings.js';
 import { enqueue, isQueued, jobState, jobKind } from './jobs.js';
@@ -17,7 +17,6 @@ import { REF_ELO } from './practical.js';
 import { moveBreakdown, gameReport, keyFacts, gameHighlights, gameLessons } from './breakdown.js';
 import { THEMES } from './themes.js';
 import { Store, saveFile, annotatedPgn, gameFileBase } from './storage.js';
-import { explainWithLLM } from './llm.js';
 import { renderExplorerBox, loadExplorer, explorerMoves } from './explorer.js';
 import { probe, cached, inTablebase, judgeWithTablebase, tbEval } from './tablebase.js';
 
@@ -34,7 +33,6 @@ const R = {
   retry: null, // { ply, state: 'waiting'|'checking'|'solved'|'wrong', tries, hint }
   live: null, // { fen, lines, depth }
   evalCache: new Map(),
-  ai: new Map(),
   autoplay: null,
   think: { on: false, ask: null, answers: new Map(), gameId: null }, // think-first review
 };
@@ -1021,8 +1019,6 @@ function renderCoach() {
     return;
   }
   const label = clsPhrase(m.san, r.cls);
-  const key = g.id + ':' + (R.ply - 1);
-  const ai = R.ai.get(key);
   const canRetry = BAD.has(r.cls) && r.bestUci;
   box.innerHTML = `<div class="coach-top">${badgeSvg(r.cls, 24)}<span class="label" style="color:${CLASSES[r.cls].color}">${label}</span>${evChip(knownEval(c.fen) || (c.pos && c.pos.eval))}</div>
     <div class="coach-text">${renderComment(r.comment, boldSan)}</div>
@@ -1031,13 +1027,11 @@ function renderCoach() {
     ${humanBox(R.ply - 1)}
     ${r.timeSpent != null ? `<div class="muted small" style="margin-top:4px">Time spent: ${fmtSpent(r.timeSpent)}</div>` : ''}
     ${(() => { const th = R.think.gameId === g.id ? R.think.answers.get(R.ply - 1) : null; return th ? `<div class="think-note">${badgeSvg(th.cls, 15)} Your think-first pick was <b>${esc(th.san)}</b> — ${CLASSES[th.cls].label.toLowerCase()}.</div>` : ''; })()}
-    ${ai ? `<div class="ai"><div class="ai-h">AI coach · ${esc(S.settings.model)}</div>${esc(ai.text || '…')}</div>` : ''}
     <div class="coach-actions">
       ${r.bestLine && r.bestLine.length && r.bestUci !== m.uci ? `<button class="btn" data-c="best" title="Open the engine's better move and its follow-up on a mini board">${BAD.has(r.cls) ? 'See the better move' : 'See the best move'}</button>` : ''}
       ${BAD.has(r.cls) && c.pos && c.pos.lines[0] ? `<button class="btn" data-c="refute" title="How the opponent can punish ${esc(m.san)}">Why it's bad</button>` : ''}
       ${canRetry ? '<button class="btn" data-c="retry" title="Go back and try to find the better move yourself">Find it yourself</button>' : ''}
       <button class="btn" data-c="nextkey">Next key moment ▶</button>
-      ${S.ollamaModels && S.ollamaModels.length && S.settings.model ? '<button class="btn" data-c="ai">Ask AI</button>' : ''}
     </div>`;
   bindCoach(box);
 }
@@ -1308,21 +1302,6 @@ async function coachAction(a) {
     const k2 = R.retry.ply;
     R.retry = null; R.node = null; R.variation = null;
     goto(k2 + 1);
-  } else if (a === 'ai') {
-    const key = g.id + ':' + k;
-    const entry = { text: '' };
-    R.ai.set(key, entry);
-    renderCoach();
-    try {
-      await explainWithLLM(S.settings.model, factsForLLM(g, k, an), (t) => {
-        entry.text = t;
-        const el = $('#coach .ai');
-        if (el && R.ply - 1 === k) el.lastChild.textContent = t;
-      });
-    } catch (e) {
-      entry.text = 'Could not reach Ollama: ' + e.message;
-      renderCoach();
-    }
   }
 }
 

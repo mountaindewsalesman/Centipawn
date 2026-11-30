@@ -14,7 +14,6 @@ export const DEFAULTS = {
   autoAnalyze: true,
   sound: true,
   coords: true,
-  model: '',
   reviewStyle: 'human', // 'human': errors only count if a player at that level could see them; 'engine': chess.com style
   toggles: { best: false, threat: false, hanging: false, pins: false, loose: false, attacked: false, engine: false, explorer: true },
   lib: { tc: 'all', period: '0', result: 'all', color: 'all', has: 'any', sort: 'date', q: '' },
@@ -28,7 +27,6 @@ export const S = {
   settings: structuredClone(DEFAULTS),
   pool: null,
   live: null,
-  ollamaModels: null,
 };
 
 export async function loadSettings() {
