@@ -19,6 +19,7 @@ import { THEMES } from './themes.js';
 import { Store, saveFile, annotatedPgn, gameFileBase } from './storage.js';
 import { renderExplorerBox, loadExplorer, explorerMoves } from './explorer.js';
 import { probe, cached, inTablebase, judgeWithTablebase, tbEval } from './tablebase.js';
+import { pickScreenshot } from './screenshot.js';
 
 const R = {
   game: null,
@@ -328,13 +329,14 @@ export function openWithLine(game, ply, ucis = [], idx = null) {
   location.hash = '#/analysis';
 }
 
-export function openBoard(fen) {
+export function openBoard(fen, { orientation } = {}) {
   const g = {
     id: 'board-' + Date.now(), source: 'board', pgn: '', headers: {}, white: 'White', black: 'Black',
     whiteElo: null, blackElo: null, result: '*', date: Date.now(), timeControl: '', timeClass: 'unknown', url: '',
     event: 'Analysis board', startFen: fen || new Chess().fen(), moves: [], analysis: null,
   };
   openGame(g);
+  if (orientation && orientation !== board.orientation) { board.setOrientation(orientation); render({ animate: false }); }
 }
 
 export const currentGame = () => R.game;
@@ -866,6 +868,7 @@ function renderHead() {
         ${g.analysis ? '<button data-a="json">Save analysis file</button>' : ''}
         ${g.moves.length ? '<button data-a="copypgn">Copy PGN</button>' : ''}
         <button data-a="copyfen">Copy FEN of this position</button>
+        <button data-a="shot" title="Read a position from a screenshot of a board. You can also paste (Ctrl/⌘+V) or drop an image here.">Open position from screenshot…</button>
       </div></details>
     </div></div>
     <div class="meta">
@@ -891,6 +894,7 @@ async function headAction(a) {
     render();
     return;
   }
+  if (a === 'shot') { pickScreenshot(); return; }
   if (a === 'reanalyze') {
     const depth = g.analysis ? Math.min(24, Math.max(S.settings.depth, (g.analysis.depth || 12) + 4)) : S.settings.depth;
     enqueue([g.id], { depth, front: true });

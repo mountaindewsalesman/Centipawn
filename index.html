@@ -89,6 +89,7 @@
           <h3>Board &amp; files</h3>
           <div class="stack">
             <button class="btn" id="newBoard">Open empty analysis board</button>
+            <button class="btn" id="fromShot" title="Read a position from a screenshot of a board (chess.com, lichess, …). You can also paste (Ctrl/⌘+V) or drop an image anywhere.">From screenshot…</button>
             <div class="row">
               <button class="btn grow" id="exportLib" title="Games, analyses and settings in one JSON file">Export save file</button>
               <button class="btn grow" id="importLib" title="A save file, or a zip of the old ~/.chess-analyzer folder">Import save file</button>
@@ -445,7 +446,7 @@
   </dialog>
 
   <div id="toasts"></div>
-  <div id="dropHint" class="drop-hint hidden">Drop PGN or backup files to import</div>
+  <div id="dropHint" class="drop-hint hidden">Drop PGN or backup files to import, or a screenshot of a board</div>
   <script>
     // module scripts never run from file:// — say why instead of showing a dead page
     if (location.protocol === 'file:') {

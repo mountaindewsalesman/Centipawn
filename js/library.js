@@ -1,6 +1,7 @@
 // Game library: importing, filtering/sorting, batch analysis, export/backup.
 import { S, $, $$, esc, toast, on, emit, colorOf, rememberName, saveSettings, fmtDate, fmtTc, accColor, TC_ICON, currentAccount, setAccount, playedBy } from './state.js';
 import { exportSave, pickSaveFile } from './backup.js';
+import { openScreenshot, pickScreenshot, imageFromClipboard, isImage } from './screenshot.js';
 import { openRelayGuide } from './relayguide.js';
 import { fetchChessCom, fetchLichess, fetchLichessGame, parseAnyText, resultFor } from './games.js';
 import { Store, saveFile, pickFiles, annotatedPgn } from './storage.js';
@@ -564,6 +565,7 @@ export function initLibrary() {
   $('#fileImport').addEventListener('click', async () => importFiles(await pickFiles()));
   $('#importLib').addEventListener('click', pickSaveFile);
   $('#newBoard').addEventListener('click', () => { openBoard(); location.hash = '#/analysis'; });
+  $('#fromShot').addEventListener('click', pickScreenshot);
   $('#exportLib').addEventListener('click', exportSave);
 
   const setF = (k, v) => { S.settings.lib[k] = v; saveSettings(); renderLibrary(); };
@@ -745,9 +747,13 @@ export function initLibrary() {
     e.preventDefault();
     dragDepth = 0;
     $('#dropHint').classList.add('hidden');
-    const files = await Promise.all([...(e.dataTransfer?.files || [])].map(async (f) => ({ name: f.name, text: await f.text() })));
+    // a screenshot of a board opens the position reader; PGN/FEN/backup files are imported as before
+    const all = [...(e.dataTransfer?.files || [])];
+    const img = all.find(isImage);
+    if (img) openScreenshot(img);
+    const files = await Promise.all(all.filter((f) => !isImage(f)).map(async (f) => ({ name: f.name, text: await f.text() })));
     if (files.length) importFiles(files);
-    else {
+    else if (!img) {
       const text = e.dataTransfer.getData('text');
       if (text) importText(text).catch((err) => toast(err.message, 'err'));
     }
@@ -755,6 +761,15 @@ export function initLibrary() {
   // paste a PGN/FEN anywhere (when not typing in a field)
   window.addEventListener('paste', (e) => {
     if (e.target.closest('input, textarea')) return;
+    // an image (a screenshot of a board) on the Games or Analysis page: read the position from it
+    const img = imageFromClipboard(e);
+    if (img) {
+      if (!$('#view-library').classList.contains('hidden') || !$('#view-analysis').classList.contains('hidden')) {
+        e.preventDefault();
+        openScreenshot(img);
+      }
+      return;
+    }
     const text = e.clipboardData.getData('text');
     if (text && (/\[Event|1\.\s*\w/.test(text) || /^([rnbqkpRNBQKP1-8]+\/){7}/.test(text.trim()) || /lichess\.org\/\w{8}/.test(text))) {
       importText(text).catch((err) => toast(err.message, 'err'));
