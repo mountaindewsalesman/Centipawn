@@ -63,3 +63,8 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 | 21 | **Fetch recent** button (above the days row) | ☑ | Fetches every game after the newest one already in your library for that site and username. If there are none yet, falls back to the last N days |
 | 22 | Import filters: Won / Lost / Drawn · Bullet / Blitz / Rapid / Classical / Daily | ☑ | Shared by both cards and remembered. Unticked kinds aren't imported; the status line says how many were skipped |
 | 23 | Remove the AI/LLM (Ollama) explanations entirely | ☑ | `js/llm.js` deleted. The Ask AI button, Ollama detection, the Settings section, `factsForLLM`, CSS and README text are all removed |
+
+## Round 4
+| # | Task | Agent (model) | Status | Notes |
+|---|------|---------------|--------|-------|
+| 24 | Open a position from a screenshot (paste, drop or pick an image) | I (opus) | ◐ | Runs in the browser: find the board, recognise pieces with a tiny model trained on open-licensed piece sets, then a confirm/edit dialog (side to move, flip, castling, FEN) before opening in Analysis |
