@@ -314,8 +314,6 @@ body.no-coords .coord { display: none; }
 .coach-text b { color: var(--text); }
 .coach-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 .coach-actions .btn { padding: 5px 10px; font-size: 12px; }
-.coach .ai { margin-top: 10px; padding: 10px; background: var(--bg-2); border-radius: 6px; color: var(--text-2); border-left: 3px solid #8d6bff; }
-.coach .ai .ai-h { font-size: 11px; font-weight: 700; color: #b9a5ff; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
 .coach .result-ok { color: #9fd36b; font-weight: 700; }
 .coach .result-bad { color: #f0796d; font-weight: 700; }
 .var-line { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; color: var(--text-2); margin-top: 6px; }
@@ -1137,3 +1135,10 @@ dialog.relay-guide { max-width: 620px; }
 .side-b, .side-b .tab-body { overflow-x: hidden; }
 .side-b .mv-row { min-width: 0; }
 .side-b .mv-row .san { min-width: 0; overflow-wrap: anywhere; }
+
+/* fetch: which games to import */
+.fetch-filters .ff-row { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12.5px; color: var(--text-2); }
+.fetch-filters .ff { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.fetch-filters .ff input { margin: 0; accent-color: var(--accent); }
+.fetch-filters .ff-sep { flex-basis: 100%; height: 0; }
+#ccRecent, #liRecent { width: 100%; }

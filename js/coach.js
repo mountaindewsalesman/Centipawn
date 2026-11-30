@@ -1013,20 +1013,3 @@ function afterFen(fen, uci) {
     return c.fen();
   } catch { return ''; }
 }
-
-/** a compact text dump of the facts about a move, used to ground an optional local LLM */
-export function factsForLLM(game, i, rev) {
-  const m = game.moves[i], r = rev.moves[i];
-  const pos = rev.positions[i], Q = rev.positions[i + 1];
-  const lines = [
-    `Position (FEN) before the move: ${m.before}`,
-    `${m.color === 'w' ? 'White' : 'Black'} played ${m.san}. Classification: ${r.cls}.`,
-    `Engine evaluation before: ${formatEval(pos.eval)} (White's point of view). After ${m.san}: ${formatEval(Q.eval)}.`,
-  ];
-  if (r.bestSan && r.bestUci !== m.uci) lines.push(`Engine best move was ${r.bestSan}; main line: ${numberedLine(m.before, r.bestLine.slice(0, 6))}.`);
-  if (r.replyLine && r.replyLine.length) lines.push(`Engine's best reply after ${m.san}: ${numberedLine(m.after, r.replyLine.slice(0, 6))}.`);
-  if (r.pPlayed != null) lines.push(`Human context (Maia model of players at this rating): ${m.san} is played by about ${pct(r.pPlayed)} of them${r.pBest != null && r.bestUci !== m.uci ? `, the engine's best move by about ${pct(r.pBest)}` : ''}.`);
-  if (r.hard) lines.push(`A pure engine review would call it ${r.hard.ecls}, but ${r.hard.why === 'refutation' ? 'the refutation' : 'the better move'} ${r.hard.mode === 'relative' ? 'is rarely found by players at this level' : `needs a move even ${STRONG} play less than 1 time in 100`}, so it is judged as ${r.cls}.`);
-  lines.push(`Rule-based summary: ${plainComment(r.comment)}`);
-  return lines.join('\n');
-}
