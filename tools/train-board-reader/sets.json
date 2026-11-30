@@ -1,0 +1,25 @@
+{
+  "_comment": "Piece sets used to train the screenshot reader. Only sets whose licence allows redistribution and derivative works (no NC/ND/freeware sets). Source: lichess-org/lila public/piece (see its COPYING.md); 'app' is assets/pieces.svg.",
+  "train": [
+    { "name": "cburnett", "author": "Colin M.L. Burnett", "license": "GPLv2+" },
+    { "name": "merida", "author": "Armando Hernandez Marroquin", "license": "GPLv2+" },
+    { "name": "chessnut", "author": "Alexis Luengas", "license": "Apache-2.0" },
+    { "name": "shapes", "author": "flugsio", "license": "CC BY-SA 4.0" },
+    { "name": "rhosgfx", "author": "RhosGFX", "license": "CC0-1.0" },
+    { "name": "fantasy", "author": "Maurizio Monge", "license": "MIT" },
+    { "name": "celtic", "author": "Maurizio Monge", "license": "MIT" },
+    { "name": "mpchess", "author": "Maxime Chupin", "license": "GPLv3+" },
+    { "name": "firi", "author": "James Faure", "license": "CC BY 4.0" },
+    { "name": "pixel", "author": "therealqtpi", "license": "AGPLv3+" },
+    { "name": "governor", "author": "the lila authors", "license": "AGPLv3+" },
+    { "name": "pirouetti", "author": "pirouetti", "license": "AGPLv3+" },
+    { "name": "totoy", "author": "Kosal Sen", "license": "CC BY 4.0" },
+    { "name": "papercut", "author": "Nikolay Anzarov", "license": "CC BY 4.0" },
+    { "name": "letter", "author": "usolando", "license": "AGPLv3+" },
+    { "name": "app", "author": "Colin M.L. Burnett, modified by shaack (cm-chessboard)", "license": "CC BY-SA 3.0" }
+  ],
+  "heldout": [
+    { "name": "kosal", "author": "the lila authors", "license": "AGPLv3+" },
+    { "name": "spatial", "author": "Maurizio Monge", "license": "MIT" }
+  ]
+}

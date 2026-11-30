@@ -57,6 +57,14 @@ back them up.
 - **lichess**: username + days, or paste a single lichess game link.
 - **PGN** (one or many games), **FEN** positions, or **files** — paste, use *Open file…*, or drag & drop anywhere.
   You can also just press ⌘V/Ctrl+V on the page.
+- **A screenshot of a board** (chess.com, lichess, a book diagram…): paste it (⌘V/Ctrl+V on the Games or Analysis
+  page), drop the image, or use *From screenshot…* (Games tab, and the ⋯ menu on the Analysis page). The board is
+  found and every square recognized in your browser — nothing is uploaded — then a dialog shows the position on an
+  editable board (click a square, then a piece; right-click empties it; squares the reader wasn't sure about are
+  outlined), with the side to move (White by default: a screenshot can't show it), *Flip board*, castling rights
+  guessed from the king and rook squares, a legality check and the FEN. *Open in analysis* opens it on the board.
+  The recognizer is a tiny network (~125 KB, loaded only when used) trained on synthetic boards drawn with
+  open-licensed piece sets; see [`tools/train-board-reader/`](tools/train-board-reader/README.md).
 
 **Review** (per game)
 - Accuracy % per player, estimated Elo for the game, average centipawn loss, accuracy by game phase.
@@ -118,8 +126,8 @@ back them up.
 - **Re-analyze…** (Games tab, also for selected games): pick the games (selected / shown / all), the judgement style,
   and either *refresh the human data and explanations* (keeps the engine analysis, ~5 s a game) or a *full
   re-analysis* at a depth of your choice. It runs in the background; *Stop* in the top bar cancels.
-- A clean board: no overlay arrows. Turn on **Engine** under the board for live Stockfish lines (top 3), and press
-  **Space** to play the engine's best move.
+- Board overlays you can toggle: best-move arrow, threat/refutation arrows, hanging pieces, pins, undefended
+  pieces, pieces attacked by cheaper ones, and live engine lines (top 3). Press **Space** to play the engine's best move.
 - **Explorer** (the third tab):
   - In the opening it shows what Lichess players chose in this position — how often each move was played and how
     White / draw / Black scored — filterable by rating band. Click a move to play it. This works offline: it's a
@@ -301,6 +309,16 @@ vendor/fflate.js            zip reader for importing old data
 - [Stockfish](https://stockfishchess.org) — GPL v3, WebAssembly build by [Stockfish.js](https://github.com/nmrugg/stockfish.js) (licence in `vendor/stockfish/COPYING.txt`).
 - [chess.js](https://github.com/jhlywa/chess.js) — BSD-2-Clause (`vendor/chess.js.LICENSE`).
 - Chess pieces by Colin M.L. Burnett (cburnett), CC BY-SA 3.0, via [cm-chessboard](https://github.com/shaack/cm-chessboard).
+- Screenshot reader (`assets/board-reader.bin`): a network trained by us on images drawn with these piece sets from
+  [lichess-org/lila](https://github.com/lichess-org/lila/tree/master/public/piece) (licences per its
+  [COPYING.md](https://github.com/lichess-org/lila/blob/master/COPYING.md)); the sets themselves are not shipped.
+  cburnett, merida (Armando Hernandez Marroquin) — GPLv2+; chessnut (Alexis Luengas) — Apache-2.0;
+  shapes (flugsio) — CC BY-SA 4.0; rhosgfx (RhosGFX) — CC0; fantasy, celtic, spatial (Maurizio Monge) — MIT;
+  mpchess (Maxime Chupin) — GPLv3+; firi (James Faure), totoy (Kosal Sen), papercut (Nikolay Anzarov) — CC BY 4.0;
+  pixel (therealqtpi), governor, kosal, letter (usolando), pirouetti (pirouetti) — AGPLv3+; plus this site's own
+  cburnett pieces (CC BY-SA 3.0). kosal and spatial are used only for testing. Board detection follows the
+  gradient-projection idea of [tensorflow_chessbot](https://github.com/Elucidation/tensorflow_chessbot) (MIT);
+  no code taken. No chess.com piece art is used.
 - Opening names: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings), CC0.
 - Opening explorer data: rated games from the [Lichess database](https://database.lichess.org), CC0.
 - Endgame tablebase: the [Lichess tablebase API](https://tablebase.lichess.ovh) (Syzygy tables), free, no account.

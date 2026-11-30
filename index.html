@@ -89,6 +89,7 @@
           <h3>Board &amp; files</h3>
           <div class="stack">
             <button class="btn" id="newBoard">Open empty analysis board</button>
+            <button class="btn" id="fromShot" title="Read a position from a screenshot of a board (chess.com, lichess, …). You can also paste (Ctrl/⌘+V) or drop an image anywhere.">From screenshot…</button>
             <div class="row">
               <button class="btn grow" id="exportLib" title="Games, analyses and settings in one JSON file">Export save file</button>
               <button class="btn grow" id="importLib" title="A save file, or a zip of the old ~/.chess-analyzer folder">Import save file</button>
@@ -166,15 +167,17 @@
           </div>
           <div class="player-bar" id="bottomPlayer"></div>
           <div class="controls">
-            <button class="icon-btn" data-nav="start" title="Start (↑)">⏮</button>
-            <button class="icon-btn" data-nav="prev" title="Previous (←)">◀</button>
-            <button class="icon-btn" data-nav="play" title="Auto-play" id="playBtn">▶︎▶︎</button>
-            <button class="icon-btn" data-nav="next" title="Next (→)">▶</button>
-            <button class="icon-btn" data-nav="end" title="End (↓)">⏭</button>
+            <span class="muted small kbd-hint">← → step · ↑ ↓ start/end · Space best move · F flip</span>
             <span class="spacer"></span>
             <button class="icon-btn" data-nav="flip" title="Flip board (F)">⇅</button>
           </div>
           <div class="toggles" id="toggles">
+            <button data-t="best" title="Green arrow: the better move when a move was not best">Best move</button>
+            <button data-t="threat" title="Red arrows: the refutation of a bad move and attacks on hanging pieces">Threats</button>
+            <button data-t="hanging" title="Red ring: pieces that can be won right now">Hanging</button>
+            <button data-t="pins" title="Purple line: pinned pieces">Pins</button>
+            <button data-t="loose" title="Yellow dot: undefended pieces">Undefended</button>
+            <button data-t="attacked" title="Orange ring: pieces attacked by a cheaper piece">Attacked</button>
             <button data-t="engine" title="Live Stockfish lines for the position on the board">Engine</button>
           </div>
         </div>
@@ -443,7 +446,7 @@
   </dialog>
 
   <div id="toasts"></div>
-  <div id="dropHint" class="drop-hint hidden">Drop PGN or backup files to import</div>
+  <div id="dropHint" class="drop-hint hidden">Drop PGN or backup files to import, or a screenshot of a board</div>
   <script>
     // module scripts never run from file:// — say why instead of showing a dead page
     if (location.protocol === 'file:') {

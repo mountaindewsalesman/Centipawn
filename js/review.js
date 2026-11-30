@@ -19,6 +19,7 @@ import { THEMES } from './themes.js';
 import { Store, saveFile, annotatedPgn, gameFileBase } from './storage.js';
 import { renderExplorerBox, loadExplorer, explorerMoves } from './explorer.js';
 import { probe, cached, inTablebase, judgeWithTablebase, tbEval } from './tablebase.js';
+import { pickScreenshot } from './screenshot.js';
 
 const R = {
   game: null,
@@ -328,13 +329,14 @@ export function openWithLine(game, ply, ucis = [], idx = null) {
   location.hash = '#/analysis';
 }
 
-export function openBoard(fen) {
+export function openBoard(fen, { orientation } = {}) {
   const g = {
     id: 'board-' + Date.now(), source: 'board', pgn: '', headers: {}, white: 'White', black: 'Black',
     whiteElo: null, blackElo: null, result: '*', date: Date.now(), timeControl: '', timeClass: 'unknown', url: '',
     event: 'Analysis board', startFen: fen || new Chess().fen(), moves: [], analysis: null,
   };
   openGame(g);
+  if (orientation && orientation !== board.orientation) { board.setOrientation(orientation); render({ animate: false }); }
 }
 
 export const currentGame = () => R.game;
@@ -388,7 +390,7 @@ function nav(what) {
 }
 
 function startAutoplay() {
-  $('#playBtn').classList.add('on');
+  $('#playBtn')?.classList.add('on');
   R.autoplay = setInterval(() => {
     const atEnd = R.node ? !R.node.children[0] : R.ply >= R.game.moves.length;
     if (atEnd) { stopAutoplay(); return; }
@@ -740,7 +742,7 @@ function renderArrows() {
     }
     if (t.threat && BAD.has(cls) && c.pos && c.pos.lines[0]) fromUci(c.pos.lines[0].pv[0], 'rgba(226,73,59,1)', { opacity: 0.75, width: 0.14 });
   }
-  if (false) { // engine arrow removed: the best lines show as text in the engine strip / Explorer
+  if (t.engine) {
     const live = R.live && R.live.fen === c.fen && R.live.lines[0] ? R.live.lines[0].pv[0] : null;
     const best = live || (c.pos && c.pos.lines[0] ? c.pos.lines[0].pv[0] : null);
     if (best && !arrows.some((a) => a.from + a.to === best.slice(0, 4))) fromUci(best, 'rgba(59,143,226,1)', { opacity: 0.8, width: 0.14 });
@@ -866,6 +868,7 @@ function renderHead() {
         ${g.analysis ? '<button data-a="json">Save analysis file</button>' : ''}
         ${g.moves.length ? '<button data-a="copypgn">Copy PGN</button>' : ''}
         <button data-a="copyfen">Copy FEN of this position</button>
+        <button data-a="shot" title="Read a position from a screenshot of a board. You can also paste (Ctrl/⌘+V) or drop an image here.">Open position from screenshot…</button>
       </div></details>
     </div></div>
     <div class="meta">
@@ -891,6 +894,7 @@ async function headAction(a) {
     render();
     return;
   }
+  if (a === 'shot') { pickScreenshot(); return; }
   if (a === 'reanalyze') {
     const depth = g.analysis ? Math.min(24, Math.max(S.settings.depth, (g.analysis.depth || 12) + 4)) : S.settings.depth;
     enqueue([g.id], { depth, front: true });

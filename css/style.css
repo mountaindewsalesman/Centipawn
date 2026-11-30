@@ -1142,3 +1142,42 @@ dialog.relay-guide { max-width: 620px; }
 .fetch-filters .ff input { margin: 0; accent-color: var(--accent); }
 .fetch-filters .ff-sep { flex-basis: 100%; height: 0; }
 #ccRecent, #liRecent { width: 100%; }
+
+/* position from a screenshot: confirm/edit dialog */
+dialog.shot-dlg { width: min(940px, 96vw); max-height: 96vh; }
+.shot { gap: 10px; }
+.shot h2 { margin: 0; }
+.shot-msg { color: var(--text-2); line-height: 1.45; }
+.shot-msg .bad, .shot-legal .bad { color: var(--danger); }
+.shot-main { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.shot-board-wrap { display: flex; flex-direction: column; gap: 3px; }
+.shot-board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; width: 100%; border-radius: 6px; overflow: hidden; user-select: none; position: relative; }
+.shot-board.busy::after { content: "Reading the board…"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(22,27,37,.7); font-weight: 700; font-size: 16px; }
+.shot-board .ss { position: relative; cursor: pointer; }
+.shot-board .ss.lt { background: var(--light-sq); }
+.shot-board .ss.dk { background: var(--dark-sq); }
+.shot-board .ss svg { position: absolute; inset: 4%; width: 92%; height: 92%; pointer-events: none; }
+.shot-board .ss.unsure { box-shadow: inset 0 0 0 3px rgba(255, 176, 32, .9); }
+.shot-board .ss.sel { box-shadow: inset 0 0 0 3px var(--accent); background-image: linear-gradient(rgba(var(--accent-rgb), .28), rgba(var(--accent-rgb), .28)); }
+.shot-board .ss:hover { filter: brightness(1.08); }
+.shot-board .rk { position: absolute; left: 3px; top: 1px; font-size: 11px; font-weight: 700; color: rgba(0,0,0,.55); pointer-events: none; }
+.shot-files { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); }
+.shot-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.shot-src { display: flex; align-items: flex-end; gap: 8px; }
+.shot-src canvas { max-width: 150px; max-height: 150px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg-2); }
+.shot-palette { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.shot-palette button { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; aspect-ratio: 1; padding: 3px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.shot-palette button:hover { border-color: var(--accent); background: var(--btn-h); }
+.shot-palette svg { width: 100%; height: 100%; pointer-events: none; }
+.shot-palette .shot-clear { font-size: 18px; color: var(--muted); grid-column: 7; grid-row: 1 / span 2; aspect-ratio: auto; }
+.shot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.shot-lbl { font-weight: 700; font-size: 13px; min-width: 62px; }
+.shot .shot-row label.check { font-weight: 500; font-size: 13px; }
+.shot .shot-row input[type=checkbox] { accent-color: var(--accent); margin: 0; }
+.shot-legal { font-size: 13px; font-weight: 600; min-height: 20px; }
+.shot-legal .good { color: #6cd18b; }
+.shot-legal .warn { color: #e0a030; }
+.shot-fen input { flex: 1; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+@media (max-width: 760px) {
+  .shot-main { grid-template-columns: 1fr; }
+}
