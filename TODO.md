@@ -67,4 +67,7 @@ Legend: ☐ not started · ◐ in progress · ☑ done (merged into `claude/gift
 ## Round 4
 | # | Task | Agent (model) | Status | Notes |
 |---|------|---------------|--------|-------|
-| 24 | Open a position from a screenshot (paste, drop or pick an image) | I (opus) | ◐ | Runs in the browser: find the board, recognise pieces with a tiny model trained on open-licensed piece sets, then a confirm/edit dialog (side to move, flip, castling, FEN) before opening in Analysis |
+| 24 | Open a position from a screenshot (paste, drop or pick an image) | I (opus) | ☑ | Runs in the browser: find the board, recognise pieces with a tiny model trained on open-licensed piece sets, then a confirm/edit dialog (side to move, flip, castling, FEN) before opening in Analysis |
+| 25 | Restore the board overlays (Best move, Threats, Pins…); remove the playback buttons instead | me | ☑ | The earlier "remove arrows" request meant the ⏮ ◀ ▶▶ ▶ ⏭ buttons. Keyboard shortcuts stay, with a hint in their place |
+
+Screenshot reader results: 99.98% of squares and 99.0% of positions exactly right on 500 held-out synthetic screenshots; 100% on 60 boards drawn in a real browser. The model is 124 KB and loads on first use. It hasn't been tried on real chess.com piece art (not licensed for training) or on 3D boards.
